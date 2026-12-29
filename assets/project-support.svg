@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="480" viewBox="0 0 680 480" fill="none">
+  <rect width="680" height="480" fill="#e3ded6"/>
+  <g font-family="Plus Jakarta Sans, Segoe UI, sans-serif" fill="#24282c">
+    <rect x="95" y="48" width="490" height="444" rx="26" fill="#c4bfb7"/>
+    <rect x="95" y="40" width="490" height="460" rx="26" fill="#fdfcf9"/>
+    <circle cx="151" cy="95" r="26" fill="#304f43"/>
+    <path d="M138 95a13 13 0 0126 0v8m-26-8v8m26 0q0 8-11 8" stroke="#fbfcfa" fill="none" stroke-width="3"/>
+    <text x="194" y="104" font-weight="600" font-size="25">Layanan pelanggan</text>
+    <path d="M95 146h490" stroke="#d8d9d5"/>
+    <rect x="239" y="182" width="314" height="60" rx="20" fill="#304f43"/>
+    <text x="263" y="220" fill="#f8faf8" font-size="21">Kapan pesanan dikirim?</text>
+    <rect x="124" y="266" width="357" height="98" rx="20" fill="#ebece7"/>
+    <text x="149" y="305" font-size="21">Boleh kirim nomor pesanan?<tspan x="149" dy="30">Saya bantu cek statusnya.</tspan></text>
+    <rect x="124" y="404" width="428" height="56" rx="28" stroke="#cdcec8" fill="#f9f9f6"/>
+    <path d="M151 423v18" stroke="#3f6e5c" stroke-width="2"/>
+    <circle cx="520" cy="432" r="20" fill="#304f43"/><path d="M520 442v-20m-8 8 8-8 8 8" stroke="#fafaf8" stroke-width="2.5" fill="none"/>
+  </g>
+</svg>

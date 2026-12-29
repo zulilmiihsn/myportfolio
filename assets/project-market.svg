@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="480" viewBox="0 0 680 480" fill="none">
+  <rect width="680" height="480" fill="#192028"/>
+  <g font-family="Plus Jakarta Sans, Segoe UI, sans-serif" fill="#24282c">
+    <defs>
+      <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.35" fill="#48515d"/></pattern>
+      <g id="item"><rect width="232" height="90" rx="15" fill="#303a47" stroke="#52606e"/><rect width="55" height="55" x="18" y="17" rx="10" fill="#475667"/><path d="M27 57l12-14 9 6 6-7 11 15z" fill="#a5c0cf"/><circle cx="52" cy="32" r="5" fill="#a5c0cf"/><path d="M94 35h107m-107 19h62" stroke-linecap="round" stroke="#bac8d6" stroke-width="6"/></g>
+    </defs>
+    <rect width="680" height="480" fill="url(#dots)"/>
+    <path d="M278 113h51q23 0 23 23v208q0 23-23 23h-51m0-127h164" fill="none" stroke="#80bcac" stroke-width="3"/>
+    <use href="#item" x="46" y="68"/><use href="#item" x="46" y="195"/><use href="#item" x="46" y="322"/>
+    <circle cx="352" cy="240" r="15" fill="#89c6b5" stroke="#192028" stroke-width="8"/>
+    <rect x="418" y="142" width="215" height="196" rx="20" fill="#d8f0e8"/>
+    <g stroke="#26574a" stroke-width="6" stroke-linejoin="round" fill="none">
+      <path d="M481 216l14-28h62l14 28q-11 24-30 5-15 19-30 0-19 19-30-5zM489 226v38h74v-38m-49 38v-23h24v23"/>
+    </g>
+    <text x="526" y="303" text-anchor="middle" font-size="24" font-weight="600" fill="#26574a">Marketplace</text>
+  </g>
+</svg>

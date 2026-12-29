@@ -1,0 +1,14 @@
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/studio/*
+  Cache-Control: public, max-age=31536000, immutable
+/portfolio.js
+  Cache-Control: public, max-age=31536000, immutable
+/desk-canvas.js
+  Cache-Control: public, max-age=31536000, immutable
+/studio.js
+  Cache-Control: public, max-age=31536000, immutable
+/styles.css
+  Cache-Control: public, max-age=31536000, immutable
+/ilmi/*
+  Cache-Control: public, max-age=86400

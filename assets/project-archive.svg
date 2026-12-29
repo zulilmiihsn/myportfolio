@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="480" viewBox="0 0 680 480" fill="none">
+  <rect width="680" height="480" fill="#c9d4e6"/>
+  <g font-family="Plus Jakarta Sans, Segoe UI, sans-serif" fill="#24282c">
+    <rect x="54" y="53" width="572" height="426" rx="14" fill="#7a8eaf" opacity=".32"/>
+    <rect x="54" y="44" width="572" height="446" rx="14" fill="#fafbfc"/>
+    <path d="M54 58a14 14 0 0114-14h100v436H54z" fill="#1d334c"/>
+    <path d="M82 99V72l15-8 15 8v27m-22 0V77h14v22M76 99h42" stroke="#f0f3f7" stroke-width="3" fill="none"/>
+    <rect x="70" y="144" width="83" height="34" rx="7" fill="#486386"/>
+    <path d="M83 161h52M83 205h36M83 245h52M83 285h44" stroke="#ced9e6" stroke-width="5" stroke-linecap="round"/>
+    <text x="198" y="104" font-size="31" font-weight="700">Portal Arsip Pintar</text>
+    <rect x="198" y="135" width="392" height="44" rx="8" fill="#e8edf3"/>
+    <circle cx="221" cy="156" r="8" stroke="#63718a" stroke-width="3" fill="none"/><path d="M227 162l7 7" stroke="#63718a" stroke-width="3"/>
+    <text x="246" y="164" font-size="18" fill="#526581">Cari dokumen</text>
+    <g fill="#e6edf6"><rect x="198" y="211" width="186" height="113" rx="10"/><rect x="401" y="211" width="189" height="113" rx="10"/></g>
+    <g fill="#476695"><path id="folder" d="M219 239h17l6 5h22v25h-45z"/><use href="#folder" x="204"/></g>
+    <g font-size="19" font-weight="600"><text x="219" y="301">Surat masuk</text><text x="422" y="301">Laporan</text></g>
+    <path d="M198 366h392m-392 61h392" stroke="#d2dbe4" stroke-width="2"/>
+    <path d="M210 397h205m100 0h61m-366 60h161m144 0h61" stroke="#a0b0c2" stroke-width="7" stroke-linecap="round"/>
+  </g>
+</svg>

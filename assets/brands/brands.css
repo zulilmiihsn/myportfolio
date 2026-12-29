@@ -1,0 +1,183 @@
+/* One identity per brand, used by the page sections. Sizes follow the container. */
+@font-face {
+  font-family: "Zatiaras Display";
+  src: url("zatiaras-display.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Warkop;
+  src: url("warkop-v1.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+[data-brand="zatiaras"] {
+  --brand: #ff1081;
+  --on: #fff;
+  --fine: #241a20;
+  --flow: #f2006f;
+  --brand-font: "Zatiaras Display", sans-serif;
+  --logo: 50cqw;
+  --prop: 35cqw;
+}
+[data-brand="zatiaras-id"] {
+  --brand: #fff6ea;
+  --flow: #ffdfe9;
+  --on: #241a20;
+  --brand-font: "Zatiaras Display", sans-serif;
+  --logo: 50cqw;
+}
+[data-brand="warkop"] {
+  --brand: #b12423;
+  --on: #fff1db;
+  --brand-font: Warkop, sans-serif;
+  --logo: 44cqw;
+  --prop: 50cqw;
+  --edge: 5.2cqw;
+  --tilt: 1;
+}
+[data-brand="laris"] {
+  --brand: #16243b;
+  --on: #f6f1e7;
+  --brand-font: "Plus Jakarta Sans", Jakarta, sans-serif;
+  --logo: 56cqw;
+  --prop: 28.7cqw;
+  --edge: 8cqw;
+}
+[data-brand="motor"] {
+  --brand: #ffc42e;
+  --on: #011f28;
+  --brand-font: "Plus Jakarta Sans", Jakarta, sans-serif;
+  --logo: 48cqw;
+  --prop: 34cqw;
+  --edge: 4.8cqw;
+  --tilt: 1;
+}
+
+/* Strip along the top: tablecloth, kiosk awning, dotted tag green. */
+.brand-stage {
+  position: relative;
+  isolation: isolate;
+}
+.brand-stage::before {
+  content: "";
+  display: block;
+  height: var(--edge, 0);
+}
+.brand-stage[data-brand="warkop"]::before {
+  background:
+    linear-gradient(90deg, #b12423b0 50%, transparent 0) 0 0 / 2.6cqw 2.6cqw,
+    linear-gradient(#b12423b0 50%, transparent 0) 0 0 / 2.6cqw 2.6cqw #fff1db;
+}
+.brand-stage[data-brand="laris"]::before {
+  background: repeating-linear-gradient(90deg, #b83a22 0 6cqw, #f6f1e7 0 12cqw);
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% 5cqw no-repeat,
+    radial-gradient(circle at 50% 5cqw, #000 2.97cqw, transparent 3cqw) 0 0 / 6cqw 100% repeat-x;
+}
+.brand-stage[data-brand="motor"]::before {
+  background: radial-gradient(circle, #fff 0.5cqw, transparent 0.55cqw) 0 0 / 2.4cqw 2.4cqw #018959;
+}
+
+.brand-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+}
+.brand-head .range {
+  grid-area: 1 / 1;
+  width: calc(var(--logo) * var(--scale, 1));
+  margin: 0;
+}
+.brand-head h2:not(.range) {
+  grid-area: 2 / 1;
+}
+.brand-head .range img,
+.brand-head .prop {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.brand-head .prop {
+  grid-area: 1 / 2 / span 2;
+  justify-self: end;
+  width: calc(var(--prop) * var(--scale, 1));
+  pointer-events: none;
+}
+/* The plate slides in from the side and lies under the prints. */
+[data-brand="warkop"] .prop {
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--edge) + 2cqw);
+  right: -15cqw;
+  filter: drop-shadow(0 2cqw 2.4cqw #0007);
+}
+/* The mascot stands in a ringed doorway, on top of the print below. */
+[data-brand="laris"] .prop {
+  box-sizing: border-box;
+  padding: 3cqw 2.4cqw 0;
+  border-radius: 50cqw 50cqw 0 0;
+  background: repeating-radial-gradient(
+    circle at 50% 56%,
+    #b83a22 0 2.1cqw,
+    #f6f1e7 2.15cqw 2.5cqw,
+    #b83a22 2.55cqw 2.6cqw
+  );
+}
+/* The tag completes the wordmark and hangs from its own hole. */
+[data-brand="motor"] .prop {
+  justify-self: start;
+  margin: 0 0 1cqw 3cqw;
+  transform-origin: 8% 56%;
+  rotate: -7deg;
+}
+/* On phones the logo takes the full row and the object sits beside the heading. */
+@container (max-width: 560px) {
+  .brand-head {
+    --scale: 1;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .brand-head .range {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+  .brand-head .prop {
+    grid-area: 2 / 2;
+  }
+  [data-brand^="zatiaras"] .brand-head {
+    --logo: 84cqw;
+    --prop: 54cqw;
+  }
+  [data-brand="warkop"] .brand-head {
+    --logo: 68cqw;
+    --prop: 66cqw;
+    --edge: 9cqw;
+  }
+  [data-brand="warkop"] .prop {
+    right: -34cqw;
+  }
+  [data-brand="laris"] .brand-head {
+    --logo: 92cqw;
+    --prop: 44cqw;
+  }
+  [data-brand="motor"] .brand-head {
+    --logo: 78cqw;
+    --prop: 46cqw;
+  }
+  .brand-stage[data-brand="warkop"]::before {
+    --edge: 9cqw;
+    background-size: 4.5cqw 4.5cqw;
+  }
+  .brand-stage[data-brand="laris"]::before {
+    --edge: 16cqw;
+    background-size: auto;
+    background-image: repeating-linear-gradient(90deg, #b83a22 0 12cqw, #f6f1e7 0 24cqw);
+    mask:
+      linear-gradient(#000 0 0) 0 0 / 100% 10cqw no-repeat,
+      radial-gradient(circle at 50% 10cqw, #000 5.94cqw, transparent 6cqw) 0 0 / 12cqw 100% repeat-x;
+  }
+  .brand-stage[data-brand="motor"]::before {
+    --edge: 9cqw;
+    background-size: 4.5cqw 4.5cqw;
+    background-image: radial-gradient(circle, #fff 0.95cqw, transparent 1.05cqw);
+  }
+}
