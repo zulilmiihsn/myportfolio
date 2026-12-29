@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Window from '@/components/Desktop/Window';
 import { useAppsStore } from '@/stores/apps';
@@ -16,19 +16,24 @@ import {
   onMonitor,
   parentDoc,
   session,
-  title
+  t,
+  title,
+  wallpapers
 } from './os/session.js';
 import { Spotlight } from './os/spotlight.jsx';
 import { compact, fitWindows, launch, store } from './os/windows.js';
 
 const root = document.getElementById('os');
 
-const initialIndex = Number(window.frameElement?.dataset.project);
+// Number('') is 0, so an empty attribute must not select the first project.
+const savedProject = frame?.dataset.project;
+const initialIndex =
+  savedProject !== undefined && savedProject !== '' ? Number(savedProject) : Number.NaN;
 
 const startInFinder =
   Number.isInteger(initialIndex) &&
   initialIndex >= 0 &&
-  initialIndex < parentDoc.querySelectorAll('#projects details').length;
+  initialIndex < (parentDoc?.querySelectorAll('#projects details').length ?? 0);
 
 const initialApp = ids.includes(frame?.dataset.app)
   ? frame.dataset.app
@@ -41,8 +46,37 @@ const appList = () =>
     id,
     name: title(id),
     component: id,
-    defaultSize: { width: apps[id][3], height: apps[id][4] }
+    defaultSize: { width: apps[id].width, height: apps[id].height }
   }));
+
+// One failing app shows a notice instead of unmounting the whole desktop.
+class AppErrorBoundary extends React.Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error) {
+    console.error(error);
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="app-error" role="alert">
+        <p>{t('Aplikasi ini bermasalah.', 'This app ran into a problem.')}</p>
+        <button type="button" onClick={this.props.onClose}>
+          {t('Tutup', 'Close')}
+        </button>
+      </div>
+    );
+  }
+}
+
+function exit() {
+  host.dispatchEvent(new Event('ilmi-exit'));
+}
 
 function Shell() {
   const [embedded, setEmbedded] = useState(onMonitor);
@@ -52,27 +86,35 @@ function Shell() {
   const [index, setIndex] = useState(startInFinder ? initialIndex : 0);
   const [spot, search] = useState(false);
   const [selection, select] = useState(startInFinder ? { id: 'finder', index: initialIndex } : {});
-  const [wallpaper, setWallpaper] = useState('mahakam');
+  // The frame keeps the choice when a browser without moveBefore reloads the iframe.
+  const [wallpaper, setWallpaper] = useState(() => {
+    const saved = frame?.dataset.wallpaper;
+    return saved && Object.hasOwn(wallpapers, saved) ? saved : 'mahakam';
+  });
   const windows = store((state) => state.windows);
   const focused = windows.find((w) => w.isFocused && !w.isMinimized);
-  const data = React.useMemo(readPortfolio, [lang]);
-  function open(id, index) {
-    if (id === 'finder' && index != null) setIndex(index);
-    select({ id, index });
-    if (mobile) setActive(id);
-    else launch(id);
-  }
-  function exit() {
-    host.dispatchEvent(new Event('ilmi-exit'));
-  }
+  const data = useMemo(readPortfolio, [lang]);
+  const open = useCallback(
+    (id, index) => {
+      if (id === 'finder' && index != null) setIndex(index);
+      select({ id, index });
+      if (mobile) setActive(id);
+      else launch(id);
+    },
+    [mobile]
+  );
   useMonitorInput({
     embedded,
+    mobile,
     app: focused?.appId,
     index,
     count: data.projects.length,
     paused: spot,
     open
   });
+  useEffect(() => {
+    if (frame) frame.dataset.wallpaper = wallpaper;
+  }, [wallpaper]);
   useEffect(() => {
     const sync = () => {
       // CSS owns the desktop palette. Only Settings needs a new icon and label.
@@ -96,6 +138,14 @@ function Shell() {
         })
       }));
     };
+    host.addEventListener('themechange', sync);
+    host.addEventListener('portfolio-language', sync);
+    return () => {
+      host.removeEventListener('themechange', sync);
+      host.removeEventListener('portfolio-language', sync);
+    };
+  }, []);
+  useEffect(() => {
     function resize() {
       if (!innerWidth || !innerHeight) return;
       const desk = onMonitor();
@@ -109,6 +159,14 @@ function Shell() {
       }
       if (!small) fitWindows(desk !== embedded);
     }
+    frame.addEventListener('ilmi-layout', resize);
+    window.addEventListener('resize', resize);
+    return () => {
+      frame.removeEventListener('ilmi-layout', resize);
+      window.removeEventListener('resize', resize);
+    };
+  }, [mobile, active, focused?.appId, embedded]);
+  useEffect(() => {
     function key(e) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -118,7 +176,9 @@ function Shell() {
         embedded &&
         !spot &&
         !e.defaultPrevented &&
-        !e.target.closest('input,textarea,select,[contenteditable]')
+        !(
+          e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable]')
+        )
       ) {
         if (e.key === 'Escape') {
           frame.blur();
@@ -144,19 +204,9 @@ function Shell() {
         else exit();
       }
     }
-    host.addEventListener('themechange', sync);
-    host.addEventListener('portfolio-language', sync);
-    frame.addEventListener('ilmi-layout', resize);
-    window.addEventListener('resize', resize);
     window.addEventListener('keydown', key);
-    return () => {
-      host.removeEventListener('themechange', sync);
-      host.removeEventListener('portfolio-language', sync);
-      frame.removeEventListener('ilmi-layout', resize);
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('keydown', key);
-    };
-  }, [spot, mobile, active, focused?.appId, embedded]);
+    return () => window.removeEventListener('keydown', key);
+  }, [spot, mobile, active, embedded]);
   useEffect(() => {
     if (!embedded) {
       host.dispatchEvent(new Event('ilmi-ready'));
@@ -168,21 +218,23 @@ function Shell() {
     const raf = requestAnimationFrame(() => document.documentElement.classList.add('interactive'));
     return () => cancelAnimationFrame(raf);
   }, []);
+  const value = useMemo(
+    () => ({
+      ...data,
+      lang,
+      embedded,
+      selection,
+      index,
+      setIndex,
+      open,
+      wallpaper,
+      setWallpaper
+    }),
+    [data, lang, embedded, selection, index, open, wallpaper]
+  );
   const hideDock = !mobile && focused?.isMaximized;
   return (
-    <session.Provider
-      value={{
-        ...data,
-        lang,
-        embedded,
-        selection,
-        index,
-        setIndex,
-        open,
-        wallpaper,
-        setWallpaper
-      }}
-    >
+    <session.Provider value={value}>
       <div
         className={'shell ' + (mobile ? 'phone' : 'desktop')}
         style={{ backgroundImage: 'url(media/' + wallpaper + '.webp)' }}
@@ -193,9 +245,18 @@ function Shell() {
           <StatusBar mobile={mobile} exit={exit} search={() => search(true)} />
         )}
         {!mobile && <Shortcuts />}
-        {!mobile && windows.map((w) => <Window key={w.id} window={w} />)}
+        {!mobile &&
+          windows.map((w) => (
+            <AppErrorBoundary key={w.id} onClose={() => store.getState().closeWindow(w.id)}>
+              <Window window={w} />
+            </AppErrorBoundary>
+          ))}
         {mobile && !active && <Springboard />}
-        {mobile && active && <PhoneApp id={active} close={() => setActive(null)} />}
+        {mobile && active && (
+          <AppErrorBoundary key={active} onClose={() => setActive(null)}>
+            <PhoneApp id={active} close={() => setActive(null)} />
+          </AppErrorBoundary>
+        )}
         {!hideDock && !(mobile && active) && <Dock mobile={mobile} windows={windows} />}
         {spot && <Spotlight dismiss={() => search(false)} />}
       </div>
@@ -203,7 +264,7 @@ function Shell() {
   );
 }
 
-if (host !== window && parentDoc.getElementById('showcase')) {
+if (host !== window && parentDoc?.getElementById('showcase')) {
   document.documentElement.lang = currentLanguage();
   document.documentElement.classList.toggle('dark', isDark());
   useAppsStore.setState({ apps: appList() });

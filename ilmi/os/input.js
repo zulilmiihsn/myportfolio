@@ -4,35 +4,53 @@ import { store } from './windows.js';
 
 // The desktop window manager handles mouse drags. A touch uses the same window coordinates.
 export function dragHeader(e) {
-  if (e.pointerType === 'mouse' || !e.isPrimary || e.target.closest('button,a')) return;
+  if (e.pointerType === 'mouse' || !e.isPrimary || !(e.target instanceof Element)) return;
   const header = e.target.closest('.window-header');
-  if (!header) return;
-  const panel = header.closest('.fixed');
-  const win = store.getState().windows.find((w) => w.isFocused);
-  if (
-    !win ||
-    win.isMaximized ||
-    panel.querySelector('.window-content').classList.contains('pointer-events-none')
-  )
-    return;
+  const panel = header?.closest('.fixed');
+  if (!panel || e.target.closest('button,a')) return;
+  // Window renders no id. Its z-index is unique, so it identifies the touched panel.
+  const win = store.getState().windows.find((w) => String(w.zIndex) === panel.style.zIndex);
+  if (!win || win.isMaximized) return;
+  store.getState().focusWindow(win.id);
   header.setPointerCapture(e.pointerId);
+  let raf = 0;
+  let next;
+  const flush = () => {
+    raf = 0;
+    store.getState().updateWindow(win.id, next);
+  };
   const move = (event) => {
     if (event.pointerId !== e.pointerId) return;
-    const x = Math.max(104, Math.min(innerWidth - win.width, win.x + event.clientX - e.clientX));
-    const y = Math.max(43, Math.min(innerHeight - 110, win.y + event.clientY - e.clientY));
-    store.getState().updateWindow(win.id, { x, y });
+    next = {
+      x: Math.max(104, Math.min(innerWidth - win.width, win.x + event.clientX - e.clientX)),
+      y: Math.max(43, Math.min(innerHeight - 110, win.y + event.clientY - e.clientY))
+    };
+    raf ||= requestAnimationFrame(flush);
   };
   header.addEventListener('pointermove', move);
   header.addEventListener(
     'lostpointercapture',
-    () => header.removeEventListener('pointermove', move),
+    () => {
+      header.removeEventListener('pointermove', move);
+      // Keep the last position when the finger lifts before the next frame.
+      if (raf) {
+        cancelAnimationFrame(raf);
+        flush();
+      }
+    },
     { once: true }
   );
 }
 
 // On the desk, a wheel step, swipe or arrow key moves between About and the projects in Finder.
-export function useMonitorInput({ embedded, app, index, count, paused, open }) {
+export function useMonitorInput({ embedded, mobile, app, index, count, paused, open }) {
   const scrollGesture = useRef({ last: -Infinity });
+  // Touch dragging works on the desk and on the full-screen desktop.
+  useEffect(() => {
+    if (mobile) return;
+    window.addEventListener('pointerdown', dragHeader);
+    return () => window.removeEventListener('pointerdown', dragHeader);
+  }, [mobile]);
   useEffect(() => {
     if (!embedded) return;
     frame.dataset.app = app || 'about';
@@ -54,7 +72,7 @@ export function useMonitorInput({ embedded, app, index, count, paused, open }) {
       if (!paused) browse(event.detail);
     }
     function wheel(e) {
-      if (e.ctrlKey || e.metaKey || !e.deltaY || paused) return;
+      if (e.ctrlKey || e.metaKey || !e.deltaY || paused || !(e.target instanceof Element)) return;
       const scroll = e.target.closest('.scroll');
       if (scroll && scroll.scrollHeight > scroll.clientHeight + 1) return;
       e.preventDefault();
@@ -79,7 +97,10 @@ export function useMonitorInput({ embedded, app, index, count, paused, open }) {
     let startY;
     function touchStart(e) {
       startY =
-        e.touches.length === 1 && !paused && e.target.closest('.about-app,.finder-app')
+        e.touches.length === 1 &&
+        !paused &&
+        e.target instanceof Element &&
+        e.target.closest('.about-app,.finder-app')
           ? e.touches[0].clientY
           : null;
     }
@@ -89,17 +110,15 @@ export function useMonitorInput({ embedded, app, index, count, paused, open }) {
       if (Math.abs(distance) > 75) browse(Math.sign(distance));
       startY = null;
     }
-    window.addEventListener('pointerdown', dragHeader);
     frame.addEventListener('ilmi-browse', step);
     window.addEventListener('wheel', wheel, { passive: false });
     window.addEventListener('touchstart', touchStart, { passive: true });
     window.addEventListener('touchend', touchEnd);
     return () => {
       frame.removeEventListener('ilmi-browse', step);
-      window.removeEventListener('pointerdown', dragHeader);
       window.removeEventListener('wheel', wheel);
       window.removeEventListener('touchstart', touchStart);
       window.removeEventListener('touchend', touchEnd);
     };
-  }, [app, index, paused, embedded]);
+  }, [app, index, count, paused, embedded, open]);
 }

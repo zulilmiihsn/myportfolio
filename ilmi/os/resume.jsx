@@ -13,7 +13,7 @@ export function Resume() {
           href="../assets/portofolio-desain.pdf"
           download="Zul Ilmi Ihsan - Portofolio Desain 2026.pdf"
         >
-          <Download />
+          <Download aria-hidden="true" />
           {t('Portofolio desain', 'Design portfolio')}
         </a>
         <a
@@ -21,7 +21,7 @@ export function Resume() {
           download
           href={'Zul-Ilmi-Ihsan-' + (language() ? 'EN' : 'ID') + '.pdf'}
         >
-          <Download />
+          <Download aria-hidden="true" />
           {t('Unduh CV', 'Download CV')}
         </a>
       </Toolbar>

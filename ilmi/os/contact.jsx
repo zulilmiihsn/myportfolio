@@ -1,7 +1,7 @@
 import { ArrowUpRight, Check, Copy, Download, Mail as MailIcon, Send } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Toolbar } from './parts.jsx';
-import { name, t, usePortfolio } from './session.js';
+import { name, PORTRAIT, t, usePortfolio } from './session.js';
 
 export function Mail() {
   const { contacts, open } = usePortfolio();
@@ -18,14 +18,16 @@ export function Mail() {
       <Toolbar>
         <strong>{t('Pesan baru', 'New message')}</strong>
         <a href={mailto} className="push">
-          <Send />
+          <Send aria-hidden="true" />
           {t('Lanjut di aplikasi email', 'Continue in email app')}
         </a>
       </Toolbar>
-      <label>
+      <div className="to">
         {t('Kepada', 'To')}
-        <button onClick={() => open('contacts')}>{contacts[0].label}</button>
-      </label>
+        <button type="button" onClick={() => open('contacts')}>
+          {contacts[0].label}
+        </button>
+      </div>
       <label>
         {t('Subjek', 'Subject')}
         <input maxLength={140} value={subject} onChange={(e) => setSubject(e.target.value)} />
@@ -45,17 +47,23 @@ export function Contacts() {
   const { contacts, open } = usePortfolio();
   const [copied, setCopied] = useState(false);
   const [manual, setManual] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2500);
+    return () => clearTimeout(timer);
+  }, [copied]);
   async function copy() {
     try {
       await navigator.clipboard.writeText(contacts[0].label);
       setCopied(true);
+      setManual(false);
     } catch {
       setManual(true);
     }
   }
   return (
     <article className="card scroll">
-      <img src="../assets/ilmi-ub.webp" alt="" />
+      <img src={PORTRAIT} alt="" decoding="async" />
       <h2>{name}</h2>
       <p>
         {t(
@@ -64,16 +72,18 @@ export function Contacts() {
         )}
       </p>
       <div className="card-actions">
-        <button onClick={() => open('mail')}>
-          <MailIcon />
+        <button type="button" onClick={() => open('mail')}>
+          <MailIcon aria-hidden="true" />
           {t('Tulis email', 'Write email')}
         </button>
-        <button onClick={copy}>
-          {copied ? <Check /> : <Copy />}
-          {copied ? t('Tersalin', 'Copied') : t('Salin email', 'Copy email')}
+        <button type="button" onClick={copy}>
+          {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+          <span aria-live="polite">
+            {copied ? t('Tersalin', 'Copied') : t('Salin email', 'Copy email')}
+          </span>
         </button>
-        <a href="../assets/zul-ilmi-ihsan.vcf" download>
-          <Download />
+        <a href="../assets/zul-ilmi-ihsan.vcf" download="Zul Ilmi Ihsan.vcf">
+          <Download aria-hidden="true" />
           {t('Simpan kontak', 'Save contact')}
         </a>
       </div>
@@ -82,7 +92,7 @@ export function Contacts() {
           <a key={i} href={c.href} target={i ? '_blank' : undefined} rel="noopener noreferrer">
             <small>{['Email', 'LinkedIn', 'GitHub'][i]}</small>
             {c.label}
-            <ArrowUpRight />
+            <ArrowUpRight aria-hidden="true" />
           </a>
         ))}
       </div>

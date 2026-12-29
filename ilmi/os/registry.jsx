@@ -9,14 +9,22 @@ import { Safari } from './safari.jsx';
 import { Settings } from './settings.jsx';
 import { Terminal } from './terminal.jsx';
 
+function Photos() {
+  return <Gallery id="photos" />;
+}
+
+function Design() {
+  return <Gallery id="design" />;
+}
+
 export const registry = {
   about: About,
   finder: Finder,
   safari: Safari,
   contacts: Contacts,
   maps: Maps,
-  photos: () => <Gallery id="photos" />,
-  design: () => <Gallery id="design" />,
+  photos: Photos,
+  design: Design,
   mail: Mail,
   settings: Settings,
   preview: Resume,

@@ -2,6 +2,15 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Folder, LockKeyhole } from 'lu
 import { Toolbar, useItem } from './parts.jsx';
 import { t, usePortfolio } from './session.js';
 
+function hostname(url) {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    // A malformed link in the page shows as written.
+    return url;
+  }
+}
+
 export function Safari() {
   const { sites, open } = usePortfolio();
   const [tab, setTab] = useItem('safari', sites);
@@ -10,34 +19,37 @@ export function Safari() {
     <div className="web-app">
       <Toolbar>
         <button
+          type="button"
           aria-label={t('Situs sebelumnya', 'Previous site')}
           disabled={!tab}
           onClick={() => setTab(tab - 1)}
         >
-          <ChevronLeft />
+          <ChevronLeft aria-hidden="true" />
         </button>
         <button
+          type="button"
           aria-label={t('Situs berikutnya', 'Next site')}
           disabled={tab === sites.length - 1}
           onClick={() => setTab(tab + 1)}
         >
-          <ChevronRight />
+          <ChevronRight aria-hidden="true" />
         </button>
         <a className="address" href={site.url} target="_blank" rel="noopener noreferrer">
-          <LockKeyhole />
-          <span>{new URL(site.url).hostname}</span>
+          <LockKeyhole aria-hidden="true" />
+          <span>{hostname(site.url)}</span>
         </a>
         <button
+          type="button"
           className="push"
           aria-label={t('Buka di Finder', 'Open in Finder')}
           onClick={() => open('finder', site.project)}
         >
-          <Folder />
+          <Folder aria-hidden="true" />
         </button>
       </Toolbar>
       <div className="web-tabs">
         {sites.map((s, i) => (
-          <button key={s.url} aria-pressed={tab === i} onClick={() => setTab(i)}>
+          <button type="button" key={s.url} aria-pressed={tab === i} onClick={() => setTab(i)}>
             {s.name}
           </button>
         ))}
@@ -50,10 +62,10 @@ export function Safari() {
           </div>
           <a className="primary" href={site.url} target="_blank" rel="noopener noreferrer">
             {site.repo ? t('Lihat di GitHub', 'View on GitHub') : t('Buka situs', 'Open website')}
-            <ArrowUpRight />
+            <ArrowUpRight aria-hidden="true" />
           </a>
         </div>
-        <img src={site.image} alt={site.name} />
+        <img src={site.image} alt={site.name} decoding="async" />
       </article>
     </div>
   );

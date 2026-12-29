@@ -1,10 +1,15 @@
 // Build the small portfolio entry directly against the local iLmi source tree.
 // No Next server, PWA registration, cloud client or private environment at runtime.
 
+import { createHash } from 'node:crypto';
 import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 
+if (!process.argv[2]) {
+  console.error('Usage: bun ilmi/build.mjs <path to the iLmi source tree>');
+  process.exit(1);
+}
 const root = resolve(process.argv[2]);
 const here = import.meta.dir;
 const fromOS = createRequire(join(root, 'package.json'));
@@ -47,12 +52,19 @@ if (!result.success) throw new AggregateError(result.logs, 'Build failed');
 // Keep resting desktop windows on 2D translate so the embedded monitor iframe
 // stays a single GPU compositor layer instead of promoting overlapping children.
 const bundlePath = join(here, 'desktop.js');
-const bundle = (await readFile(bundlePath, 'utf8'))
-  .replace(/translate3d\(0,\s*28px,\s*0\)/g, 'translate(0, 28px)')
-  .replace(
+let bundle = await readFile(bundlePath, 'utf8');
+// A dependency update can change how these are written. Fail instead of shipping 3D transforms.
+for (const [pattern, replacement] of [
+  [/translate3d\(0,\s*28px,\s*0\)/g, 'translate(0, 28px)'],
+  [
     /translate3d\(\$\{([^}]+)\}px,\s*\$\{([^}]+)\}px,\s*0\)(?!\s*scale)/g,
     'translate(${$1}px, ${$2}px)'
-  );
+  ]
+]) {
+  const patched = bundle.replace(pattern, replacement);
+  if (patched === bundle) throw Error('translate3d patch did not match: ' + pattern);
+  bundle = patched;
+}
 await writeFile(bundlePath, bundle);
 const postcss = fromOS('postcss');
 const tailwind = fromOS('@tailwindcss/postcss');
@@ -78,4 +90,17 @@ for (const icon of [
 ]) {
   await copyFile(join(root, 'public/media', icon), join(here, 'media', icon));
 }
+// Stamp content hashes so a new shell.css or desktop.js is never served from an old cache.
+const indexPath = join(here, 'index.html');
+let index = await readFile(indexPath, 'utf8');
+for (const [file, content] of [
+  ['shell.css', style.css],
+  ['desktop.js', bundle]
+]) {
+  const link = new RegExp('"' + file.replace('.', '\\.') + '(\\?v=[^"]*)?"');
+  if (!link.test(index)) throw Error('index.html does not link ' + file);
+  const hash = createHash('sha256').update(content).digest('hex').slice(0, 10);
+  index = index.replace(link, '"' + file + '?v=' + hash + '"');
+}
+await writeFile(indexPath, index);
 console.log('Built iLmi Portfolio Edition', result.outputs[0].size, style.css.length);

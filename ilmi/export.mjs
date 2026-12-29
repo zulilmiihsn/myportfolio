@@ -1,11 +1,10 @@
 // Run after build.mjs with the portfolio served locally. Only uses public portfolio content.
 
 import { readFile, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
+import { BASE_URL, loadPlaywright, toWebp } from './cli.mjs';
 
-const fromOS = createRequire(join(resolve(process.argv[2]), 'package.json'));
-const { chromium } = fromOS('@playwright/test');
+const { chromium } = loadPlaywright('export.mjs');
 // The 3D scene starts far sooner on the GPU than with software rendering.
 const browser = await chromium.launch({
   headless: true,
@@ -18,7 +17,7 @@ try {
     colorScheme: 'light',
     reducedMotion: 'reduce'
   });
-  await p.goto('http://localhost:8765/');
+  await p.goto(BASE_URL + '/');
   await p.waitForSelector('html.gl', { timeout: 60000 });
   await p.keyboard.press('PageDown');
   const os = p.frameLocator('#monitor-os');
@@ -33,17 +32,7 @@ try {
   const previews = new Bun.CryptoHasher('sha256');
   async function capture(file, element) {
     const png = await element.screenshot({ animations: 'disabled' });
-    const webp = await p.evaluate(async (encoded) => {
-      const bmp = new Image();
-      bmp.src = 'data:image/png;base64,' + encoded;
-      await bmp.decode();
-      const cv = document.createElement('canvas');
-      cv.width = bmp.width;
-      cv.height = bmp.height;
-      cv.getContext('2d').drawImage(bmp, 0, 0);
-      return cv.toDataURL('image/webp', 0.92).split(',')[1];
-    }, png.toString('base64'));
-    const bytes = Buffer.from(webp, 'base64');
+    const bytes = await toWebp(p, png, 0.92);
     previews.update(bytes);
     await writeFile(join(import.meta.dir, file), bytes);
   }

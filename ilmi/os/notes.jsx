@@ -7,6 +7,7 @@ export function Notes() {
   const [at, go] = useState(0);
   const notes = [
     {
+      id: 'counter',
       title: t('Mulainya dari meja kasir', 'It started at the counter'),
       text: [
         t(
@@ -19,9 +20,10 @@ export function Notes() {
         )
       ],
       link: t('Buka Portal Arsip Pintar', 'Open Portal Arsip Pintar'),
-      project: 1
+      project: projects.findIndex((p) => p.name === 'Portal Arsip Pintar')
     },
     {
+      id: 'ilmi',
       title: t('Tentang iLmi', 'About iLmi'),
       text: [
         t(
@@ -37,7 +39,7 @@ export function Notes() {
     <div className="notes-app split">
       <div className="side scroll">
         {notes.map((note, i) => (
-          <button key={note.title} aria-pressed={at === i} onClick={() => go(i)}>
+          <button type="button" key={note.id} aria-pressed={at === i} onClick={() => go(i)}>
             <span>
               <b>{note.title}</b>
               <small>{note.text[0]}</small>
@@ -47,16 +49,18 @@ export function Notes() {
       </div>
       <div className="scroll">
         {notes.map((note, i) => (
-          <article className="field-notes pane" key={note.title} data-current={at === i}>
+          <article className="field-notes pane" key={note.id} data-current={at === i}>
             <small>Samarinda · {name}</small>
             <h1>{note.title}</h1>
             {note.text.map((line) => (
               <p key={line}>{line}</p>
             ))}
-            <button onClick={() => open('finder', note.project)}>
-              {note.link}
-              <ArrowUpRight size={16} />
-            </button>
+            {note.project >= 0 && (
+              <button type="button" onClick={() => open('finder', note.project)}>
+                {note.link}
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </button>
+            )}
           </article>
         ))}
       </div>

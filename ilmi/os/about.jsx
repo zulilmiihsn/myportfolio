@@ -1,36 +1,41 @@
 import { ArrowRight, ArrowUpRight, Images, MapPin, PenTool } from 'lucide-react';
-import { frame, name, roles, sideRole, t, usePortfolio } from './session.js';
+import { frame, name, PORTRAIT, roles, sideRole, t, usePortfolio } from './session.js';
 
 export function About() {
   const { open, photos, embedded } = usePortfolio();
   return (
     <div className="about-app scroll">
       <button
+        type="button"
         className="portrait"
         aria-label={t('Lihat foto Ilmi', 'View Ilmi’s photos')}
         onClick={() => open('photos', 1)}
       >
-        <img src={photos[1].image} alt={name} />
+        <img src={photos[1]?.image ?? PORTRAIT} alt={name} decoding="async" />
         <Images aria-hidden="true" />
       </button>
       <div className="bio">
         <p className="location">
-          <MapPin size={14} /> Samarinda, Indonesia
+          <MapPin size={14} aria-hidden="true" /> Samarinda, Indonesia
         </p>
         <h1>{name}</h1>
         <h2>
           {roles[0]} &amp; <br />
           {roles[1]}
         </h2>
-        <button className="side-role" onClick={() => open('design', 0)}>
-          <PenTool />
+        <button type="button" className="side-role" onClick={() => open('design', 0)}>
+          <PenTool aria-hidden="true" />
           {sideRole}
-          <ArrowUpRight />
+          <ArrowUpRight aria-hidden="true" />
         </button>
         {embedded && (
-          <button className="launch" onClick={() => frame.dispatchEvent(new Event('ilmi-expand'))}>
+          <button
+            type="button"
+            className="launch"
+            onClick={() => frame.dispatchEvent(new Event('ilmi-expand'))}
+          >
             {t('Layar penuh', 'Full screen')}
-            <ArrowUpRight />
+            <ArrowUpRight aria-hidden="true" />
           </button>
         )}
         <p>
@@ -40,11 +45,11 @@ export function About() {
           )}
         </p>
         <div className="row">
-          <button className="primary" onClick={() => open('finder')}>
+          <button type="button" className="primary" onClick={() => open('finder')}>
             {t('Lihat proyek', 'View projects')}
-            <ArrowRight />
+            <ArrowRight aria-hidden="true" />
           </button>
-          <button className="secondary" onClick={() => open('preview')}>
+          <button type="button" className="secondary" onClick={() => open('preview')}>
             {t('Buka CV', 'View CV')}
           </button>
         </div>

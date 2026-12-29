@@ -1,16 +1,14 @@
 // Local benchmark. Instrument the response in memory, never the shipped render loop.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-import { join, resolve } from 'node:path';
+import { BASE_URL, loadPlaywright } from './cli.mjs';
 
-const { chromium } = createRequire(join(resolve(process.argv[2]), 'package.json'))(
-  '@playwright/test'
-);
+const { chromium } = loadPlaywright('perf.mjs');
+const results = [];
 for (const mode of ['worker', 'canvas']) {
   const browser = await chromium.launch({
     headless: true,
     executablePath: process.env.CHROME_EXE,
-    args: mode === 'canvas' ? ['--disable-gpu', '--disable-webgl'] : []
+    args: mode === 'canvas' ? ['--disable-gpu', '--disable-webgl'] : ['--enable-gpu']
   });
   try {
     const page = await browser.newPage({
@@ -19,22 +17,24 @@ for (const mode of ['worker', 'canvas']) {
     });
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.route('**/studio.js*', async (route) => {
+    await page.route('**/studio/scene.js*', async (route) => {
       const response = await route.fetch();
       const source = await response.text();
       const body = source.replace(
-        'if(animating)requestFrame();',
-        "send('timing',[now,animating,cv.width,cv.height]);if(animating)requestFrame();"
+        'if (animating) requestFrame();',
+        "send('timing',[now,animating,cv.width,cv.height]);if (animating) requestFrame();"
       );
-      assert.notEqual(source, body);
+      assert.notEqual(source, body, 'studio/scene.js patch did not match');
       await route.fulfill({ response, body });
     });
-    await page.route('**/portfolio.js*', async (route) => {
+    await page.route('**/host/renderer-host.js*', async (route) => {
       const response = await route.fetch();
-      const body = (await response.text()).replace(
+      const source = await response.text();
+      const body = source.replace(
         "case 'controls':",
         "case 'timing':window.samples.push(data);break;case 'controls':"
       );
+      assert.notEqual(source, body, 'host/renderer-host.js patch did not match');
       await route.fulfill({ response, body });
     });
     await page.addInitScript((software) => {
@@ -46,7 +46,7 @@ for (const mode of ['worker', 'canvas']) {
         return type === 'webgl2' ? null : get.call(this, type, ...args);
       };
     }, mode === 'canvas');
-    await page.goto('http://localhost:8765/?desk=28');
+    await page.goto(BASE_URL + '/?desk=28');
     const settle = () => page.waitForFunction(() => samples.length && !samples.at(-1)[1]);
     await settle();
     assert.equal(await page.locator('html').getAttribute('data-renderer'), mode);
@@ -97,10 +97,11 @@ for (const mode of ['worker', 'canvas']) {
         .slice(1)
         .map(([time], i) => time - frames[i][0])
         .sort((a, b) => a - b);
-      assert(gaps.length > 0);
+      assert(gaps.length > 0, key + ': fewer than two frames');
+      const span = frames.at(-1)[0] - frames[0][0];
       console.log(
         key,
-        Math.round((1000 * gaps.length) / (frames.at(-1)[0] - frames[0][0])),
+        span > 0 ? Math.round((1000 * gaps.length) / span) : 0,
         Math.round(gaps[Math.ceil(0.95 * gaps.length) - 1]),
         Math.round(gaps.at(-1)),
         'min width',
@@ -120,7 +121,12 @@ for (const mode of ['worker', 'canvas']) {
     await page.waitForTimeout(500);
     assert.equal(await page.evaluate(() => samples.length), 0, 'Resting desk must not repaint');
     assert.deepEqual(errors, []);
+    results.push('PASS ' + mode);
+  } catch (error) {
+    results.push('FAIL ' + mode + ': ' + error.message);
+    process.exitCode = 1;
   } finally {
     await browser.close();
   }
 }
+console.log(results.join('\n'));

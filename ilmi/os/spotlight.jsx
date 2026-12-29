@@ -1,36 +1,41 @@
 import { Search, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useFocusTrap } from '@/utils/hooks/useFocusTrap';
 import { useRestoreFocus } from '@/utils/hooks/useRestoreFocus';
 import { Icon } from './parts.jsx';
 import { apps, ids, name, role, sideRole, t, title, usePortfolio } from './session.js';
 
 export function Spotlight({ dismiss }) {
-  const { projects, photos, design, open } = usePortfolio();
+  const { projects, photos, design, lang, open } = usePortfolio();
   const [query, setQuery] = useState('');
   const [index, select] = useState(0);
   const ref = useRef(null);
   useFocusTrap(true, ref);
   useRestoreFocus(true, ref);
-  const rows = [
-    ...ids.map((id) => ({ id, label: title(id), tags: apps[id].slice(0, 2).join(' ') })),
-    ...projects.map((p, index) => ({
-      id: 'finder',
-      index,
-      label: p.name,
-      tags: [p.description, p.stack, p.place, p.album, p.folder].join(' ')
-    })),
-    ...Object.entries({ photos, design }).flatMap(([id, items]) =>
-      items.map((p, index) => ({ id, index, label: p.name, tags: p.alt })).slice(1)
-    ),
-    {
-      id: 'about',
-      label: name,
-      tags:
-        role + ' ' + sideRole + ' FDE Samarinda Brawijaya BPS pendidikan profile desainer grafis'
-    },
-    { id: 'contacts', label: 'GitHub · LinkedIn · Email', tags: 'kontak contact' }
-  ].filter((row) =>
+  // `lang` is a dependency because title() and t() read the language from the host page.
+  const all = useMemo(
+    () => [
+      ...ids.map((id) => ({ id, label: title(id), tags: apps[id].id + ' ' + apps[id].en })),
+      ...projects.map((p, index) => ({
+        id: 'finder',
+        index,
+        label: p.name,
+        tags: [p.description, p.stack, p.place, p.album, p.folder].join(' ')
+      })),
+      ...Object.entries({ photos, design }).flatMap(([id, items]) =>
+        items.map((p, index) => ({ id, index, label: p.name, tags: p.alt || '' })).slice(1)
+      ),
+      {
+        id: 'about',
+        label: name,
+        tags:
+          role + ' ' + sideRole + ' FDE Samarinda Brawijaya BPS pendidikan profile desainer grafis'
+      },
+      { id: 'contacts', label: 'GitHub · LinkedIn · Email', tags: 'kontak contact' }
+    ],
+    [projects, photos, design, lang]
+  );
+  const rows = all.filter((row) =>
     (row.label + ' ' + row.tags).toLowerCase().includes(query.toLowerCase().trim())
   );
   function pick(r) {
@@ -53,7 +58,8 @@ export function Spotlight({ dismiss }) {
             e.preventDefault();
             dismiss();
           }
-          if (e.key === 'Enter') {
+          // Enter on a button must keep its own action, such as Close.
+          if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
             e.preventDefault();
             pick(rows[index]);
           }
@@ -66,10 +72,15 @@ export function Spotlight({ dismiss }) {
         }}
       >
         <div className="row">
-          <Search />
+          <Search aria-hidden="true" />
           <input
             autoFocus
             aria-label="Spotlight"
+            role="combobox"
+            aria-expanded={rows.length > 0}
+            aria-controls="spot-results"
+            aria-activedescendant={rows[index] ? 'spot-option-' + index : undefined}
+            aria-autocomplete="list"
             placeholder={t('Cari di iLmi', 'Search iLmi')}
             value={query}
             onChange={(e) => {
@@ -77,13 +88,17 @@ export function Spotlight({ dismiss }) {
               select(0);
             }}
           />
-          <button aria-label={t('Tutup', 'Close')} onClick={dismiss}>
-            <X />
+          <button type="button" aria-label={t('Tutup', 'Close')} onClick={dismiss}>
+            <X aria-hidden="true" />
           </button>
         </div>
-        <div className="results scroll">
+        <div id="spot-results" className="results scroll" role="listbox" aria-label="Spotlight">
           {rows.map((r, i) => (
             <button
+              type="button"
+              role="option"
+              id={'spot-option-' + i}
+              aria-selected={index === i}
               key={r.id + r.label}
               className={'result ' + (index === i ? 'picked' : '')}
               onFocus={() => select(i)}

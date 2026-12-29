@@ -6,6 +6,7 @@ export function Terminal() {
   const { projects, contacts, open } = usePortfolio();
   const [lines, write] = useState([]);
   const end = useRef(null);
+  const nextId = useRef(0);
   const commands = {
     help: 'whoami   skills   projects   lab   experience   contact   open [app]   clear',
     whoami:
@@ -22,7 +23,10 @@ export function Terminal() {
       .filter((p) => p.folder === 'lab')
       .map((p) => p.name + ' · ' + p.stack + '\n' + p.description)
       .join('\n\n'),
-    experience: projects.map((p) => p.year + '   ' + p.description).join('\n'),
+    experience: projects
+      .filter((p) => p.folder !== 'personal')
+      .map((p) => p.year + '   ' + p.name + '\n       ' + p.description)
+      .join('\n'),
     contact: contacts.map((c) => c.label).join('\n')
   };
   useEffect(() => {
@@ -45,10 +49,17 @@ export function Terminal() {
       : op === 'open'
         ? ids.join('   ')
         : t('Perintah tidak dikenal. Ketik help.', 'Unknown command. Type help.');
-    write((prev) => [...prev.slice(-49), { cmd, result }]);
+    const id = nextId.current++;
+    write((prev) => [...prev.slice(-49), { id, cmd, result }]);
   }
   return (
-    <div className="terminal-app scroll" onClick={() => end.current.focus()}>
+    <div
+      className="terminal-app scroll"
+      onClick={() => {
+        // Focusing the input would drop the text the visitor just selected.
+        if (!window.getSelection()?.toString()) end.current.focus();
+      }}
+    >
       <Toolbar>
         <strong>ilmi · zsh</strong>
       </Toolbar>
@@ -57,14 +68,14 @@ export function Terminal() {
       </p>
       <div className="commands">
         {['whoami', 'skills', 'projects', 'lab', 'experience', 'contact', 'clear'].map((cmd) => (
-          <button key={cmd} onClick={() => run(cmd)}>
+          <button type="button" key={cmd} onClick={() => run(cmd)}>
             {cmd}
           </button>
         ))}
         <span>open [app]</span>
       </div>
-      {lines.map(({ cmd, result }, i) => (
-        <div key={i}>
+      {lines.map(({ id, cmd, result }) => (
+        <div key={id}>
           <b>ilmi@iLmi ~ %&nbsp;</b>
           {cmd}
           <pre>{result}</pre>
