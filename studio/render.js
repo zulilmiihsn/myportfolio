@@ -1,5 +1,5 @@
-import { createResolveQuad } from './shaders.js?v=82';
-import { updateRoomFrame } from './wall.js?v=82';
+import { createResolveQuad } from './shaders.js?v=83';
+import { updateRoomFrame } from './wall.js?v=83';
 export function createRenderPipeline({
   THREE,
   options,
@@ -13,6 +13,9 @@ export function createRenderPipeline({
   lighting,
   paint,
   pendantLight,
+  state,
+  input,
+  handlers,
   stageT,
   setTgt
 }) {
@@ -114,6 +117,18 @@ export function createRenderPipeline({
     setTgt(0);
   }
 
+  handlers.resize = (e) => {
+    if (!validSize(e.viewport)) return;
+    // Keep the last desk frame intact behind the fullscreen transition.
+    if (state.viewing) {
+      state.deferredSize = e.viewport;
+      return;
+    }
+    if (Object.keys(e.viewport).every((key) => e.viewport[key] === viewport[key])) return;
+    Object.assign(viewport, e.viewport);
+    input.controlsDirty = true;
+    layout();
+  };
   return {
     layout,
     validSize,

@@ -1,5 +1,5 @@
-import { paintCardFaces, prepareLinkedInQR } from './card.js?v=82';
-import { CARD, createBackRegions, PALETTE as PAL } from './config.js?v=82';
+import { paintCardFaces, prepareLinkedInQR } from './card.js?v=83';
+import { CARD, createBackRegions, PALETTE as PAL } from './config.js?v=83';
 export function createCardArt({ state, options, software, lite, surface, tr, lifecycle, curP }) {
   const { contacts, viewport } = options;
   const [mail, li] = contacts;
@@ -99,22 +99,32 @@ export function createCardArt({ state, options, software, lite, surface, tr, lif
       // Leave canvas intact so drawCard can repaint on demand.
     }
   }
-  async function prepareCardThemes(activeOnly = false) {
-    const activeLang = options.lang;
-    const activeMode = state.dark ? 'dark' : 'light';
-    await bakeCardVariant(activeLang, activeMode);
-    if (!activeOnly) {
-      for (const language of ['id', 'en']) {
-        for (const mode of ['light', 'dark']) {
-          await bakeCardVariant(language, mode);
-        }
+  async function prepareCardThemes() {
+    await bakeCardVariant(options.lang, state.dark ? 'dark' : 'light');
+    if (!lifecycle.disposed) drawCard(curP());
+  }
+  const remaining = ['id', 'en'].flatMap((lang) => ['light', 'dark'].map((mode) => [lang, mode]));
+  let baking = false;
+  async function prepareNextCard() {
+    if (!remaining.length || baking || lifecycle.disposed) return false;
+    while (remaining.length) {
+      const [lang, mode] = remaining.shift();
+      if (cardVariants.has(lang + ':' + mode)) continue;
+      baking = true;
+      try {
+        await bakeCardVariant(lang, mode);
+      } finally {
+        baking = false;
       }
+      break;
     }
-    if (lifecycle.disposed) return;
-    drawCard(curP());
+    if (lifecycle.disposed) return false;
+    if (remaining.length && cardVariants.size < 4) return true;
     if (cardVariants.size === 4) {
+      remaining.length = 0;
+      drawCard(curP());
       // Only release the backing canvases once all four variants are baked.
-      if (front.material.map !== fTex && back.material.map !== bTex) {
+      if (front && back && front.material.map !== fTex && back.material.map !== bTex) {
         lifecycle.release(fTex);
         lifecycle.release(bTex);
       }
@@ -128,6 +138,7 @@ export function createCardArt({ state, options, software, lite, surface, tr, lif
     drawCard,
     connect,
     prepareCardThemes,
+    prepareNextCard,
     cardVariants,
     printTexture,
     backRegions

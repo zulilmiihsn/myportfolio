@@ -1,6 +1,6 @@
 // Fullscreen six-slide portfolio presentation canvas renderer.
 
-import { drawAccent, drawText, fitImage, SCREEN } from './config.js?v=82';
+import { drawAccent, drawText, fitImage, SCREEN } from './config.js?v=83';
 
 export function renderPresentationSlide({
   canvas,

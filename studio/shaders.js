@@ -1,4 +1,4 @@
-import { MONITOR } from './config.js?v=82';
+import { MONITOR } from './config.js?v=83';
 
 function replaceOrThrow(src, find, replacement, label = find) {
   if (!src.includes(find)) throw new Error('Missing Three.js shader patch: ' + label);

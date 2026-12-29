@@ -1,80 +1,35 @@
-import { createBadge } from './badge.js?v=82';
-import * as cameraMod from './camera.js?v=82';
-import { CAMERA, CARD, MONITOR, PALETTE as PAL, SCREEN } from './config.js?v=82';
-import * as globeMod from './globe.js?v=82';
-import { bindInput } from './input.js?v=82';
-import * as keyboardMod from './keyboard.js?v=82';
-import { createLighting } from './lighting.js?v=82';
-import { createMonitor } from './monitor.js?v=82';
-import { createPendant } from './pendant.js?v=82';
-import { createRenderPipeline } from './render.js?v=82';
-import { createRoom } from './room.js?v=82';
-import * as ropeMod from './rope.js?v=82';
-import * as shadersMod from './shaders.js?v=82';
-import * as shadowsMod from './shadows.js?v=82';
-import { compileStudio } from './warmup.js?v=82';
-export async function runScene({
-  options,
-  handlers,
-  lifecycle,
-  state,
-  modules,
-  renderer,
-  hardware,
-  pendant,
-  parts,
-  RB,
-  RoomEnvironment,
-  artwork,
-  nativeAA,
-  art,
-  viewer,
-  cache,
-  portraitReady,
-  inWorker,
-  surface,
-  send,
-  play,
-  curP,
-  tr,
-  english,
-  sc
-}) {
+import * as cameraMod from './camera.js?v=83';
+import { SCREEN } from './config.js?v=83';
+import { bindInput } from './input.js?v=83';
+import { createRenderPipeline } from './render.js?v=83';
+import { createSceneInput, setupScene } from './scene-setup.js?v=83';
+import { compileStudio } from './warmup.js?v=83';
+export async function runScene(context) {
+  const {
+    options,
+    handlers,
+    lifecycle,
+    state,
+    modules,
+    renderer,
+    nativeAA,
+    art,
+    viewer,
+    cache,
+    portraitReady,
+    inWorker,
+    surface,
+    send,
+    play
+  } = context;
+  const { prepareQR, prepareCardThemes, prepareNextCard, backRegions } = art;
+  const { initialDesktop, browseProjects } = cache;
+  const { openMonitor } = viewer;
+  const SW = SCREEN.width;
   const THREE = modules[0];
   const { canvas: cv, software, viewport, reduce, qr } = options;
-  const { width: SW, height: SH } = SCREEN;
-  const { width: CW, height: CH, clip: CLIP } = CARD;
-
-  const {
-    drawCard,
-    prepareQR,
-    prepareCardThemes,
-    cardVariants,
-    printTexture,
-    fc,
-    bc,
-    backRegions
-  } = art;
-  const { openMonitor, drawDesktop } = viewer;
-  const { getDesktop, initialDesktop, browseProjects, refreshMonitor } = cache;
-  const input = {
-    stage: 0,
-    tx: 0,
-    ty: 0,
-    flip: 0,
-    down: null,
-    drag: false,
-    clickUntil: 0,
-    controlsDirty: true,
-    scrollY: 0,
-    hidden: false,
-    pending: false,
-    waitingForDisplay: false,
-    wantWallpaper: false
-  };
+  const input = createSceneInput();
   let covered = false,
-    paint,
-    twisting = false,
     wallpaperTimer,
     lazyTimer;
   state.requestFrame = requestFrame;
@@ -83,280 +38,36 @@ export async function runScene({
     clearTimeout(idleTimer);
     clearTimeout(wallpaperTimer);
     clearTimeout(lazyTimer);
-    paint?.destroy?.();
+    state.paint?.destroy?.();
   });
-  let sleeping = false,
-    quiet = 0,
-    readyToRender = false,
-    idleTimer = 0;
-  let inFlight = 0;
-  const V = THREE.Vector3;
-  if (renderer) {
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.shadowMap.autoUpdate = false;
-  }
-  const maxAniso = renderer ? renderer.capabilities.getMaxAnisotropy() : 1;
-  const aniso = Math.min(4, maxAniso);
-  const mkTex = (c) => {
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = aniso;
-    return lifecycle.track(t);
-  };
-  // CanvasTexture still generates mipmaps. Avoid converting the source to sRGB during upload.
-  // Keep their bytes intact and decode the sampled colors in the shader instead.
-  function artworkTexture(canvas) {
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.anisotropy = 1;
-    if (typeof ImageBitmap !== 'undefined' && canvas instanceof ImageBitmap) texture.flipY = false;
-    return lifecycle.track(texture);
-  }
-  const detailMap = shadersMod.createDetailMap(THREE, 0.64);
-  const printedMap = shadersMod.createPrintedMap(THREE, 0.64);
-  const strapMap = shadersMod.createPrintedMap(THREE, 1.0);
-  const scene = new THREE.Scene();
-  lifecycle.onDispose(() => lifecycle.trackScene(scene));
-  const cam = new THREE.PerspectiveCamera(CAMERA.fov, 1, CAMERA.near, CAMERA.far);
-  // Keep the globe aligned with its hit area using the same camera and renderer as the desk.
-  const globe = globeMod.createGlobeSystem({
-    THREE,
-    renderer,
-    scene,
-    surface,
-    mkTex,
-    detailMap,
-    atlasImage: modules[4],
-    initialLang: options.lang,
-    aniso
-  });
-
-  const { mount, earth, legend, plates } = globe;
-  for (const plate of Object.values(plates)) lifecycle.track(plate);
-  const globeMotion = globeMod.createGlobeMotion({
-    THREE,
-    english,
-    earth,
-    requestFrame,
-    handlers,
-    reduce
-  });
-  const { turnGlobe } = globeMotion;
-  handlers.language = (e) => {
-    options.lang = e.lang;
-    legend.material.map = plates[options.lang];
-    turnGlobe(e.detail);
-    drawCard(curP());
-    if (!state.liveMonitor || state.viewing) refreshMonitor();
-  };
-
-  const pendantLight = createPendant({
-    THREE,
-    V,
-    pendant,
-    renderer,
-    scene,
-    viewport,
-    surface,
-    mkTex,
-    handlers,
-    reduce,
-    requestFrame,
-    parts
-  });
-  const { lampHome, lampDiameter, moveLamp, bloom } = pendantLight;
-  const room = createRoom({
-    THREE,
-    scene,
-    modules,
-    surface,
-    software,
-    lampHome,
-    renderer,
-    artworkTexture,
-    shadersMod,
-    earth,
-    nativeAA,
-    lifecycle
-  });
-  const { wallMix, deskM, deskEnv, furnished } = room;
-  const monitor = createMonitor({
-    state,
-    THREE,
-    scene,
-    renderer,
-    software,
-    hardware,
-    MONITOR,
-    SW,
-    SH,
-    sc,
-    surface,
-    mkTex,
-    artworkTexture,
-    shadersMod,
-    handlers,
-    curP,
-    requestFrame,
-    options,
-    getDesktop,
-    cardVariants,
-    printTexture,
-    drawDesktop,
-    lifecycle,
-    input,
-    cam
-  });
+  let readyToRender = false,
+    idleTimer = 0,
+    inFlight = 0;
   const {
-    MX,
-    MY,
-    mL,
-    mR,
-    mT,
-    mB,
-    mF,
-    mouse,
-    clip,
-    screen,
-    screenShade,
-    display,
-    wallpaper,
-    satinLight
-  } = monitor;
-  /* Keyboard */
-  const keyboard = keyboardMod.createKeyboardSystem({
-    THREE,
-    RoundedBoxGeometry: RB,
-    renderer,
+    cam,
     scene,
-    surface,
-    mkTex,
-    detailMap,
-    maxAniso,
-    monitorX: MX,
-    reduce,
-    play,
-    requestFrame
-  });
-
-  const { activeKeys, releaseKeys, moveKeys } = keyboard;
-  lifecycle.onDispose(releaseKeys);
-
-  /* Desk contact shadows */
-  const { footprint, mouseShadow, penumbra, cardShadow } = shadowsMod.createDeskShadows({
-    THREE,
-    renderer,
-    nativeAA,
-    surface,
-    mkTex,
-    globePos: mount.position,
-    monitorX: MX,
-    mouse,
-    scene
-  });
-  const lowerEdge = new V();
-  function moveMouse(now, dt) {
-    if (input.stage !== 2 && cur.par <= 0.25) return false;
-    const x = Math.max(1.1, 1.19 + (reduce ? 0 : input.tx * 0.29)),
-      z = 0.86 + (reduce ? 0 : input.ty * 0.36);
-    const pitch = now < input.clickUntil ? -0.04 : 0;
-    const pos = mouse.position;
-    if (pos.x === x && pos.z === z && mouse.rotation.x === pitch) return pitch !== 0;
-    pos.x = THREE.MathUtils.damp(pos.x, x, 22, dt);
-    pos.z = THREE.MathUtils.damp(pos.z, z, 22, dt);
-    if (Math.abs(pos.x - x) + Math.abs(pos.z - z) < 0.0003) {
-      pos.x = x;
-      pos.z = z;
-    }
-    mouse.rotation.y = (1.19 - pos.x) * 0.72;
-    mouse.rotation.x = pitch;
-    mouseShadow.rotation.x = -Math.PI / 2 - pitch;
-    return true;
-  }
-
-  const badge = createBadge({
-    renderer,
-    THREE,
-    scene,
-    clip,
-    fc,
-    bc,
-    CW,
-    CH,
-    CLIP,
-    artworkTexture,
-    printedMap,
-    art
-  });
-  const { front, back, cardG, core } = badge;
-  const lanyard = ropeMod.createLanyard({
-    THREE,
-    V,
-    mL,
-    mR,
-    mB,
-    mF,
-    mT,
-    software,
-    renderer,
-    surface,
-    strapMap,
-    scene,
-    artworkTexture,
-    maxAniso,
-    PAL,
-    reduce,
-    cardG,
-    CLIP,
-    CH,
-    input
-  });
-  const { N, P, Q, DT, strapM, straps, HW, sections, turns, stepTwist, updStrap, pre, stepRope } =
-    lanyard;
-  state.straps = straps;
-  const up = new V(0, -1, 0),
-    dir = new V(),
-    qT = new THREE.Quaternion(),
-    qF = new THREE.Quaternion(),
-    Y = new V(0, 1, 0);
-  let flipT = 0,
-    flipFrom = 0,
-    flipStart = 0;
-
-  /* Theme and lighting */
-
-  const lighting = createLighting({
-    THREE,
-    scene,
-    renderer,
-    RoomEnvironment,
-    options,
-    reduce,
-    software,
-    deskM,
-    deskEnv,
-    wallMix,
-    furnished,
-    mouseShadow,
-    screenShade,
-    screen,
-    nativeAA,
+    rig,
+    globe,
+    globeMotion,
+    monitor,
+    keyboard,
+    room,
+    lighting,
     pendantLight,
-    handlers,
-    requestFrame,
-    lifecycle,
-    state
-  });
+    moveMouse,
+    applyAll,
+    paint,
+    mkTex,
+    detailMap
+  } = setupScene(context, input, requestFrame);
+  const { badge, lanyard, pts, DT, stepRope, wakeRope, flipCard } = rig;
+  const { strapM, straps, HW } = lanyard;
+  const { core, cardG } = badge;
+  const { MX, MY, screen, screenShade, wallpaper, satinLight } = monitor;
+  const { mount } = globe;
+  const { releaseKeys, moveKeys } = keyboard;
+  const { lampHome, lampDiameter, moveLamp } = pendantLight;
   const { updateLighting } = lighting;
-  function applyAll() {
-    state.dark = options.theme === 'dark';
-    const p = curP();
-    strapM.map = state.dark ? straps.dark : straps.light;
-    drawCard(p);
-    refreshMonitor();
-    scene.fog.color.set(state.dark ? 0x252931 : 0xeaecee);
-    requestFrame();
-  }
   handlers.presented = () => {
     inFlight = Math.max(0, inFlight - 1);
     if (input.waitingForDisplay) {
@@ -367,6 +78,7 @@ export async function runScene({
   function requestFrame() {
     if (lifecycle.disposed) return;
     clearTimeout(wallpaperTimer);
+    clearTimeout(lazyTimer);
     if (idleTimer) {
       clearTimeout(idleTimer);
       idleTimer = 0;
@@ -390,11 +102,6 @@ export async function runScene({
       lifecycle.schedule(frame);
     }
   }
-  function wakeRope() {
-    sleeping = false;
-    quiet = 0;
-    requestFrame();
-  }
   let stirred = false;
   function drift() {
     idleTimer = 0;
@@ -406,15 +113,11 @@ export async function runScene({
       input.down ||
       input.drag ||
       globeMotion.grabbed ||
-      !sleeping ||
-      twisting ||
+      rig.moving ||
       reduce
     )
       return;
-    // Give the existing Verlet chain a small lateral impulse, strongest at the tag.
-    const breeze = (Math.random() < 0.5 ? -1 : 1) * (0.00075 + 0.00055 * Math.random());
-    for (let i = 1; i <= N; i++) Q[i].x -= (breeze * i) / N;
-    wakeRope();
+    rig.drift();
   }
   handlers.theme = (e) => {
     options.theme = e.theme;
@@ -438,20 +141,6 @@ export async function runScene({
     )
       requestFrame();
   };
-  function flipCard() {
-    play('card');
-    flipFrom = input.flip;
-    flipT = flipT ? 0 : Math.PI;
-    flipStart = performance.now();
-    send(
-      'announce',
-      flipT
-        ? tr('Kontak di belakang kartu.', 'Contact details on the back.')
-        : tr('Bagian depan kartu.', 'Front of the card.')
-    );
-    requestFrame();
-  }
-
   /* Camera stages: 0 nametag, 1 monitor, 2 full desk */
   const cur = { x: 0, y: 0, d: 5, e: 0, par: 1, cover: 0, orbit: 0 },
     tgt = {},
@@ -463,7 +152,7 @@ export async function runScene({
 
   let ox = 0,
     oy = 0;
-  const look = new V();
+  const look = new THREE.Vector3();
   const stageT = (s) => cameraMod.computeStagePose(THREE, viewport, s);
   function setTgt(ms) {
     Object.assign(from, cur);
@@ -472,41 +161,6 @@ export async function runScene({
     elapsed = 0;
     cameraTime = performance.now();
     requestFrame();
-  }
-  if (software) {
-    const { createDeskPainter } = modules[5];
-    state.paint = paint = createDeskPainter({
-      cv,
-      cam,
-      V,
-      artwork,
-      screen,
-      display,
-      wallpaper,
-      mount,
-      earth,
-      legend,
-      pendant,
-      lampHome,
-      lampDiameter,
-      bloom,
-      ...room,
-      cardShadow,
-      penumbra,
-      cardG,
-      fc,
-      bc,
-      front,
-      back,
-      CW,
-      CH,
-      mouse,
-      footprint,
-      ...lanyard,
-      activeKeys,
-      satinLight,
-      options
-    });
   }
   const pipeline = createRenderPipeline({
     THREE,
@@ -521,23 +175,14 @@ export async function runScene({
     lighting,
     paint,
     pendantLight,
+    state,
+    input,
+    handlers,
     stageT,
     setTgt
   });
   const { layout, validSize, renderDesk, resolveQuad, motion } = pipeline;
   layout();
-  handlers.resize = (e) => {
-    if (!validSize(e.viewport)) return;
-    // Keep the last desk frame intact behind the fullscreen transition.
-    if (state.viewing) {
-      state.deferredSize = e.viewport;
-      return;
-    }
-    if (Object.keys(e.viewport).every((key) => e.viewport[key] === viewport[key])) return;
-    Object.assign(viewport, e.viewport);
-    input.controlsDirty = true;
-    layout();
-  };
   Object.assign(cur, stageT(options.stage || 0));
   input.stage = options.stage || 0;
   setTgt(0);
@@ -567,10 +212,7 @@ export async function runScene({
   });
   let started = false;
 
-  let acc = 0,
-    last = null;
-  const pts = P.map((p) => p.clone()),
-    path = [...pre, ...pts];
+  let last = null;
   const projectControls = cameraMod.createControlProjector({
     THREE,
     cam,
@@ -600,23 +242,7 @@ export async function runScene({
     // physics step instead of jumping through up to four steps at once.
     const dt = last === null ? DT : Math.min(0.067, Math.max(0, (now - last) / 1000));
     last = now;
-    const moving = !sleeping;
-    if (moving) {
-      acc += dt;
-      while (acc >= DT) {
-        stepRope();
-        acc -= DT;
-        let energy = 0;
-        for (let i = 1; i <= N; i++) energy += P[i].distanceToSquared(Q[i]);
-        quiet = !input.drag && energy < 1e-7 ? quiet + 1 : 0;
-        if (quiet >= 10) {
-          sleeping = true;
-          acc = 0;
-          break;
-        }
-      }
-    }
-
+    const cardChanged = rig.update(now, dt);
     const spin = globeMotion.animate(now);
     // Long browser stalls must not skip the entire dolly in one frame.
     if (elapsed < duration && now > cameraTime) {
@@ -642,46 +268,13 @@ export async function runScene({
       ny = -input.ty * 0.22 * parallax;
     ox = THREE.MathUtils.damp(ox, nx, 16, dt);
     oy = THREE.MathUtils.damp(oy, ny, 16, dt);
-    const cardChanged = moving || input.flip !== flipT || twisting;
-    if (cardChanged) {
-      const turn = reduce ? 1 : THREE.MathUtils.smootherstep(now - flipStart, 0, 480);
-      input.flip = turn === 1 ? flipT : THREE.MathUtils.lerp(flipFrom, flipT, turn);
-      if (twisting || turn < 1 || turns[sections] !== input.flip)
-        twisting = stepTwist(dt, input.flip);
-      // Clear the bezel without transferring the bend of the strap to the card's rotation.
-      // Physics uses fixed steps. Blend the last two so display timing jitter
-      // cannot freeze the strap for one frame and double its step in the next.
-      const blend = sleeping ? 1 : acc / DT;
-      for (let i = 0; i <= N; i++) pts[i].lerpVectors(Q[i], P[i], blend);
-      dir.subVectors(pts[N], pts[N - 4]).normalize();
-      const clearance = Math.max(
-        0,
-        mF + 0.009 + CW * 0.5 * Math.abs(Math.sin(input.flip)) - pts[N].z
-      );
-      for (let i = 0; i <= N; i++) pts[i].z += clearance * (i / N) ** 2;
-      cardG.position.copy(pts[N]);
-      qT.setFromUnitVectors(up, dir);
-      qF.setFromAxisAngle(Y, input.flip);
-      cardG.quaternion.copy(qT).multiply(qF);
-      lowerEdge
-        .set(0, -CLIP - CH, 0)
-        .applyQuaternion(cardG.quaternion)
-        .add(cardG.position);
-      const lift = Math.max(0, lowerEdge.y);
-      cardShadow.position.set(lowerEdge.x + 0.21 * lift, 0.0015, lowerEdge.z - 0.15 * lift);
-      cardShadow.scale.set(0.19 + CW * Math.abs(Math.cos(input.flip)) + lift, 0.14 + lift * 1.5, 1);
-      cardShadow.material.opacity = 0.5 / (1 + lift * 6);
-      cardShadow.visible = lift < 0.55;
-      updStrap(path, input.flip);
-      if (renderer) renderer.shadowMap.needsUpdate = true;
-    }
     look.set(cur.x, cur.y, 0);
     cam.position.set(cur.x + cur.orbit + ox, cur.y + cur.e + oy, cur.d);
     cam.lookAt(look);
     const swinging = moveLamp(dt),
       dimming = updateLighting(dt);
     const typing = moveKeys(now, dt),
-      tracking = moveMouse(now, dt);
+      tracking = moveMouse(now, dt, cur);
     // The small shade swing stays inside the stationary click target.
     const controlsMoving = t < 1 || Math.abs(nx - ox) + Math.abs(ny - oy) > 1e-4;
     let controls;
@@ -704,9 +297,7 @@ export async function runScene({
       tracking ||
       spin < 1 ||
       t < 1 ||
-      !sleeping ||
-      input.flip !== flipT ||
-      twisting ||
+      rig.moving ||
       Math.abs(nx - ox) + Math.abs(ny - oy) > 1e-4;
     // Do not drop to motion resolution for a tiny pointer movement.
     // Stop the parallax below the subpixel threshold before resolving the final frame.
@@ -730,6 +321,7 @@ export async function runScene({
     if (!animating) last = null;
     if (animating) requestFrame();
     else {
+      schedulePrint();
       if (input.wantWallpaper) wallpaperTimer = setTimeout(() => handlers.prepareWallpaper(), 120);
       if (!reduce && !state.viewing && input.scrollY === 0 && !input.down && !globeMotion.grabbed)
         // The badge first stirs soon after the opening still has faded.
@@ -770,19 +362,37 @@ export async function runScene({
   prepareQR(inWorker ? self.qrcode : qr);
   [state.portrait, state.desktopImage] = await Promise.all([portraitReady, initialDesktop]);
   if (lifecycle.disposed) return handlers;
-  await prepareCardThemes(true);
+  await prepareCardThemes();
   if (lifecycle.disposed) return handlers;
   applyAll();
   await programs;
   if (lifecycle.disposed) return handlers;
+  // The back is culled on the opening frame. Upload its print before the first flip.
+  if (renderer && badge.back.material.map) renderer.initTexture(badge.back.material.map);
   // Let the strap settle first, so the badge appears exactly where the opening still shows it.
   for (let i = 0; i < 240; i++) stepRope();
   readyToRender = true;
   requestFrame();
   // Bake the remaining three card language/theme variants lazily after first frame.
-  lazyTimer = setTimeout(() => {
-    if (!input.hidden && cardVariants.size < 4)
-      prepareCardThemes(false).catch((error) => console.error('Card preparation failed', error));
-  }, 1200);
+  function schedulePrint() {
+    if (
+      lifecycle.disposed ||
+      input.pending ||
+      input.waitingForDisplay ||
+      input.hidden ||
+      state.viewing ||
+      input.scrollY > 0
+    )
+      return;
+    clearTimeout(lazyTimer);
+    lazyTimer = setTimeout(() => {
+      if (input.hidden || input.scrollY > 0 || state.viewing || input.down) return;
+      prepareNextCard()
+        .then((more) => {
+          if (more) schedulePrint();
+        })
+        .catch((error) => console.error('Card preparation failed', error));
+    }, 350);
+  }
   return handlers;
 }

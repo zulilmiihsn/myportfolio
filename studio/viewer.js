@@ -1,5 +1,5 @@
-import { drawText, FINDER_RECT, SCREEN } from './config.js?v=82';
-import { renderPresentationSlide } from './slides.js?v=82';
+import { drawText, FINDER_RECT, SCREEN } from './config.js?v=83';
+import { renderPresentationSlide } from './slides.js?v=83';
 export function createViewer({
   state,
   inWorker,
