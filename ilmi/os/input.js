@@ -3,7 +3,7 @@ import { frame } from './session.js';
 import { store } from './windows.js';
 
 // The desktop window manager handles mouse drags. A touch uses the same window coordinates.
-export function dragHeader(e) {
+export function dragHeader(e, embedded) {
   if (e.pointerType === 'mouse' || !e.isPrimary || !(e.target instanceof Element)) return;
   const header = e.target.closest('.window-header');
   const panel = header?.closest('.fixed');
@@ -12,7 +12,12 @@ export function dragHeader(e) {
   const win = store.getState().windows.find((w) => String(w.zIndex) === panel.style.zIndex);
   if (!win || win.isMaximized) return;
   store.getState().focusWindow(win.id);
-  header.setPointerCapture(e.pointerId);
+  // Capture throws if the pointer is already gone; the drag then simply never moves.
+  try {
+    header.setPointerCapture(e.pointerId);
+  } catch {}
+  // The monitor bezel insets the desk; full screen only reserves the menu bar and Dock.
+  const [left, top, bottom] = embedded ? [104, 43, 110] : [0, 32, 96];
   let raf = 0;
   let next;
   const flush = () => {
@@ -22,8 +27,8 @@ export function dragHeader(e) {
   const move = (event) => {
     if (event.pointerId !== e.pointerId) return;
     next = {
-      x: Math.max(104, Math.min(innerWidth - win.width, win.x + event.clientX - e.clientX)),
-      y: Math.max(43, Math.min(innerHeight - 110, win.y + event.clientY - e.clientY))
+      x: Math.max(left, Math.min(innerWidth - win.width, win.x + event.clientX - e.clientX)),
+      y: Math.max(top, Math.min(innerHeight - bottom, win.y + event.clientY - e.clientY))
     };
     raf ||= requestAnimationFrame(flush);
   };
@@ -48,9 +53,10 @@ export function useMonitorInput({ embedded, mobile, app, index, count, paused, o
   // Touch dragging works on the desk and on the full-screen desktop.
   useEffect(() => {
     if (mobile) return;
-    window.addEventListener('pointerdown', dragHeader);
-    return () => window.removeEventListener('pointerdown', dragHeader);
-  }, [mobile]);
+    const press = (e) => dragHeader(e, embedded);
+    window.addEventListener('pointerdown', press);
+    return () => window.removeEventListener('pointerdown', press);
+  }, [mobile, embedded]);
   useEffect(() => {
     if (!embedded) return;
     frame.dataset.app = app || 'about';

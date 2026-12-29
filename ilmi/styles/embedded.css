@@ -1,0 +1,315 @@
+/* Use a larger, simpler version of the live About window on the small desk monitor. */
+html.embedded:not(.interactive) .shell > div.fixed {
+  transition: none !important;
+}
+html.embedded .shell {
+  font-family: -apple-system, "SF Pro Text", "Segoe UI", sans-serif;
+  overscroll-behavior: none;
+}
+html.embedded .bar,
+html.embedded .tray {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+html.embedded .bar button {
+  padding: 0 14px;
+  gap: 22px;
+}
+html.embedded .bar button:hover {
+  background: #81818133;
+  opacity: 1;
+}
+html.embedded .bar {
+  height: 43px;
+  padding: 0 104px 0 105px;
+  font-size: 21px;
+  font-weight: 500;
+  background: #fff9;
+  box-shadow: 0 1px #14181e18;
+}
+html.embedded .bar,
+html.embedded .macos-glass-dock,
+html.embedded .window-header {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.embedded .dock.macos-glass-dock {
+  background: rgba(231, 238, 243, 0.43);
+}
+html.embedded.dark .dock.macos-glass-dock {
+  background: rgba(24, 28, 33, 0.62);
+}
+html.embedded.dark .bar {
+  background: #17191c80;
+}
+html.embedded .bar .system-mark {
+  width: 46px;
+  height: 28px;
+}
+html.embedded .tray {
+  margin-left: auto;
+  height: 100%;
+}
+html.embedded .tray svg {
+  width: 24px;
+  height: 24px;
+}
+html.embedded .shortcuts {
+  top: 117px;
+  right: 26px;
+  gap: 25px;
+}
+html.embedded .shortcuts button {
+  width: 114px;
+  font-size: 19px;
+  line-height: 1.25;
+  text-shadow:
+    0 1px 5px #111820,
+    0 1px 12px #11182088;
+}
+html.embedded .shortcuts .folder {
+  filter: none;
+  width: 83px;
+  height: 72px;
+}
+html.embedded .folder:after {
+  inset: 20px 0 4px;
+  border-radius: 8px;
+}
+html.embedded .shortcuts .symbol.cv {
+  width: 59px;
+  height: 73px;
+  border-radius: 5px;
+  box-shadow: 0 2px 6px #11182040;
+}
+html.embedded .shell > div.fixed {
+  border-radius: 24px;
+  box-shadow:
+    0 22px 60px #15191e52,
+    0 2px 8px #15191e1f;
+}
+html.embedded .shell > div.fixed.rounded-none {
+  padding: 15px 0 0 104px;
+  border-radius: 0;
+  box-shadow: none;
+}
+html.embedded .about-app,
+html.embedded .finder-app {
+  touch-action: pan-x pinch-zoom;
+}
+html.embedded .bio p:not(.location),
+html.embedded .bio .row,
+html.embedded .side-role svg:last-child {
+  display: none;
+}
+html.embedded .about-app {
+  padding: 0;
+  grid-template-columns: 39% 1fr;
+  align-content: stretch;
+  background: #f9f9fa;
+}
+html.embedded.dark .about-app {
+  background: #27272a;
+}
+html.embedded .portrait {
+  border-radius: 0;
+  border-right: 1px solid var(--line);
+}
+html.embedded .portrait img {
+  scale: 1.35;
+  transform-origin: 37% 53%;
+}
+html.embedded .bio {
+  padding: 12px 20px 12px 52px;
+  max-width: none;
+}
+html.embedded .bio h1 {
+  font-size: 66px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  word-spacing: 0.02em;
+}
+html.embedded .bio h2 {
+  font-size: 35px;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  margin: 14px 0 0;
+  line-height: 1.2;
+}
+html.embedded .bio .location {
+  font-size: 23px;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+html.embedded .location svg {
+  width: 22px;
+  height: 22px;
+}
+html.embedded .bio .side-role {
+  display: flex;
+  font-size: 26px;
+  gap: 10px;
+  margin: 15px 0 36px;
+}
+html.embedded .bio .side-role svg {
+  width: 23px;
+  height: 23px;
+}
+html.embedded .bio .launch {
+  display: inline-flex;
+  border-radius: 11px;
+  font-size: 23px;
+  font-weight: 600;
+  background: #fff;
+  box-shadow:
+    0 1px 5px #161b2330,
+    0 0 0 1px #161b231e;
+  padding: 9px 26px;
+}
+html.embedded.dark .bio .launch {
+  background: #ffffff20;
+  box-shadow:
+    0 1px 3px #1414156b,
+    inset 0 1px #ffffff30;
+}
+html.embedded .launch {
+  align-items: center;
+  gap: 10px;
+}
+html.embedded .launch svg {
+  width: 22px;
+  height: 22px;
+}
+html.embedded .launch:hover {
+  filter: brightness(0.93);
+}
+html.embedded .paper,
+html.embedded .spot input,
+html.embedded .result {
+  font-size: 23px;
+}
+html.embedded .paper h2,
+html.embedded .paper h3 {
+  font-size: 25px;
+}
+html.embedded .spot {
+  width: 710px;
+}
+html.embedded .dock .tip {
+  font-size: 20px;
+}
+html.embedded .window-header {
+  height: 58px;
+  touch-action: none;
+}
+html.embedded .window-header > div:nth-child(2) {
+  font-size: 22px;
+  font-weight: 600;
+}
+html.embedded .shell .window-header > div:first-child > button {
+  position: relative;
+}
+html.embedded .window-header > div:first-child > button:before {
+  content: "";
+  position: absolute;
+  inset: -7px -4px;
+}
+html.embedded .window-header > div:first-child {
+  transform: scale(1.48);
+  transform-origin: left center;
+  margin-left: 12px;
+}
+html.embedded .dock {
+  bottom: 18px;
+  padding: 9px 15px 15px;
+  border-radius: 30px;
+  gap: 10px;
+}
+html.embedded .dock button {
+  width: 82px;
+  height: 82px;
+}
+html.embedded .dock button .symbol {
+  box-shadow: 0 2px 3px #15181e2b;
+}
+html.embedded .dock button:last-child {
+  margin-left: 23px;
+}
+html.embedded .dock button:last-child:before {
+  content: "";
+  position: absolute;
+  left: -17px;
+  top: 6px;
+  height: 74px;
+  width: 1.5px;
+  background: #1823314d;
+}
+html.embedded.dark .dock button:last-child:before {
+  background: #ffffff61;
+}
+html.embedded .desktop .dock button[data-running="true"]:after {
+  width: 6px;
+  height: 6px;
+  left: calc(50% - 3px);
+  bottom: -9px;
+}
+html.embedded .shell:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #17293812;
+}
+html.embedded .shell:after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 55%;
+  z-index: var(--z-sheen);
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 18%, #fff1 53%, transparent 76%);
+}
+html.embedded.dark .shell {
+  background-blend-mode: normal;
+  background-color: #232834;
+}
+html.embedded.dark .shell:before {
+  background: rgba(5, 16, 28, 0.57);
+}
+html.embedded .finder-app .project {
+  display: grid;
+  grid-template-columns: 41% 59%;
+  align-items: center;
+  padding: 0;
+}
+html.embedded .finder-app .project .project-art {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  border-radius: 0;
+}
+html.embedded .finder-app .project .project-art img {
+  height: auto;
+  max-height: 405px;
+  margin: 0;
+  border-radius: 8px;
+}
+html.embedded .finder-app .project-copy {
+  padding: 15px 20px;
+}
+html.embedded .finder-app .project small {
+  font-size: 22px;
+  margin-bottom: 11px;
+}
+html.embedded .finder-app .project h2 {
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+html.embedded .finder-app .project p {
+  font-size: 22px;
+  line-height: 1.32;
+}
+html.embedded .finder-app .project .tech {
+  font-size: 18px;
+  margin: 12px 0;
+}

@@ -1,0 +1,337 @@
+.app-error {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  z-index: var(--z-dock);
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: center;
+  color: var(--type);
+  background: var(--paper);
+}
+.app-error button {
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--accent);
+}
+.desktop .window-header {
+  touch-action: none;
+}
+/* Fingers get 44px tall hit areas. The controls keep their drawn size. */
+@media (pointer: coarse) {
+  html:not(.embedded) .bar button,
+  html:not(.embedded) .shell .window-header > div:first-child > button {
+    position: relative;
+  }
+  html:not(.embedded) .bar button::after,
+  html:not(.embedded) .shell .window-header > div:first-child > button::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    height: 44px;
+    translate: 0 -50%;
+    inset-inline: -4px;
+  }
+}
+.shell {
+  height: 100dvh;
+  position: relative;
+  background: var(--surface) center / cover no-repeat;
+  isolation: isolate;
+  --gap: 20px;
+  --pad: 10px;
+}
+.bar-start,
+.bar-end,
+.row,
+.bar button,
+.result,
+.mobile-head,
+.mobile-head button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.shell svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  stroke-width: 1.7;
+}
+.bar {
+  position: relative;
+  z-index: var(--z-bar);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 28px;
+  padding-inline: clamp(10px, 1.2vw, 22px);
+  font:
+    500 13px / 1 -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.01em;
+  color: #171719;
+  background: rgba(252, 252, 250, 0.65);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  backdrop-filter: blur(14px) saturate(145%);
+}
+:root.dark .bar {
+  color: #fafafa;
+  background: rgba(24, 24, 26, 0.68);
+}
+.bar-start {
+  justify-self: start;
+  gap: 4px;
+}
+.bar-end {
+  justify-self: end;
+  gap: 2px;
+}
+.bar button {
+  height: 100%;
+  min-height: 28px;
+  padding: 0 9px;
+  gap: 3px;
+  justify-content: center;
+  white-space: nowrap;
+  transition:
+    opacity 0.16s ease,
+    scale 0.16s ease;
+}
+.bar button:hover {
+  opacity: 0.72;
+}
+.bar button:active {
+  opacity: 0.5;
+}
+.bar button:focus-visible {
+  outline-offset: -3px;
+}
+.bar .brand {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.bar svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.95;
+}
+.bar .tabular-nums {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.bar .exit {
+  padding-left: 0;
+  font-weight: 600;
+}
+.bar .exit svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.4;
+}
+/* Center the visible lettering on the icon axis without moving the click targets. */
+.desktop .bar-start button,
+.desktop .brand,
+.desktop .tabular-nums {
+  padding-bottom: 2px;
+}
+.desktop .exit svg {
+  translate: 0 1px;
+}
+.desktop .tabular-nums {
+  padding-left: 9px;
+}
+.shortcuts {
+  position: absolute;
+  right: 18px;
+  top: 52px;
+  display: grid;
+  gap: 18px;
+}
+.shortcuts button,
+.springboard button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: white;
+  font-weight: 600;
+  text-shadow: 0 1px 5px #121725cc;
+  min-width: 74px;
+  padding: 5px;
+  border-radius: 12px;
+}
+.shortcuts button:is(:hover, :focus-visible) {
+  background: #ffffff26;
+}
+.shortcuts .symbol,
+.folder {
+  width: 48px;
+  height: 48px;
+}
+.folder {
+  width: 53px;
+  position: relative;
+  filter: drop-shadow(0 2px 2px #12162633);
+}
+.folder:before,
+.folder:after {
+  content: "";
+  position: absolute;
+  inset: 5px 0 3px;
+  background: #3d92cc;
+  border-radius: 5px;
+  clip-path: polygon(0 0, 41% 0, 50% 13%, 100% 13%, 100% 100%, 0 100%);
+}
+.folder:after {
+  inset: 14px 0 3px;
+  clip-path: none;
+  background: linear-gradient(#94dcff, #50b2ec);
+  box-shadow:
+    inset 0 1px #e4f4fd,
+    0 -2px #e5eef7;
+}
+.dock {
+  display: flex;
+  position: absolute;
+  align-items: center;
+  bottom: 13px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 23px;
+  padding: 7px 9px 9px;
+  gap: 6px;
+  z-index: var(--z-dock);
+}
+.symbol {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 24%;
+}
+.symbol.about {
+  background: linear-gradient(150deg, #e5ecec, #96b2c5);
+  object-position: 50% top;
+}
+.symbol.cv {
+  border-radius: 24%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #fafbff, #c6d9ee);
+  color: #285196;
+}
+.symbol.cv svg {
+  width: 63%;
+  height: 63%;
+}
+.dock button {
+  position: relative;
+  width: clamp(42px, 4.4vw, 62px);
+  height: clamp(42px, 4.4vw, 62px);
+  padding: 2px;
+}
+.dock .symbol {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: 50% 100%;
+}
+.dock button:is(:hover, :focus-visible) .symbol {
+  transform: translateY(-4px) scale(1.12);
+}
+.tip {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  bottom: calc(100% + 20px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--type);
+  padding: 4px 10px;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px #12162626;
+}
+.dock button:is(:hover, :focus-visible) .tip {
+  opacity: 1;
+}
+.desktop .dock button[data-running="true"]:after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  left: calc(50% - 2px);
+  bottom: -6px;
+  border-radius: 50%;
+  background: var(--type);
+}
+.window-content,
+.mobile-app {
+  container-type: inline-size;
+  color: var(--type);
+  background: var(--paper);
+}
+.result:hover {
+  background: var(--line);
+}
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-scrim);
+  background: #10172544;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 15dvh;
+}
+.spot {
+  width: min(540px, 92vw);
+  background: var(--paper);
+  border-radius: 19px;
+  padding: 10px;
+  box-shadow: 0 20px 70px #13182540;
+}
+.spot .row {
+  padding: 8px 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.spot input {
+  flex: 1;
+  min-width: 0;
+  font-size: 20px;
+}
+.results {
+  max-height: 49dvh;
+  margin-top: 6px;
+}
+.results p {
+  padding: 22px;
+}
+.result {
+  width: 100%;
+  padding: 6px 12px;
+  border-radius: 9px;
+  text-align: left;
+}
+.result .symbol {
+  width: 29px;
+  height: 29px;
+  flex: none;
+}
+@media (max-width: 880px) {
+  .desktop .dock {
+    gap: 4px;
+  }
+}
+.result.picked {
+  background: var(--accent);
+  color: var(--paper);
+}
