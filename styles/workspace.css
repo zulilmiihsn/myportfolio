@@ -1,0 +1,544 @@
+html.js #workspace {
+  position: relative;
+  height: 100dvh;
+  contain: paint;
+}
+html:not(.js) #workspace,
+html.nogl #workspace {
+  display: none;
+}
+html.js .room,
+html.js #lamp {
+  display: block;
+}
+html.gl.lite #gl {
+  display: none;
+}
+html.js:not(.gl, .lite) #workspace {
+  touch-action: pan-y pinch-zoom;
+}
+html.js:not(.gl, .lite) .room::before,
+html.js:not(.gl, .lite) #globe .orb::before,
+html.js:not(.gl, .lite) #lamp {
+  display: none;
+}
+html.js:not(.gl, .lite) #globe {
+  left: calc(50% - min(43dvh, 31vw));
+  top: 62%;
+  width: min(32dvh, 23vw);
+  height: min(32dvh, 23vw);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+@media (max-aspect-ratio: 1 / 1) {
+  html.js:not(.gl, .lite) #globe {
+    left: calc(50% - min(24dvh, 29vw));
+    top: 55%;
+    width: min(30dvh, 36vw);
+    height: min(30dvh, 36vw);
+  }
+}
+html.gl #workspace::after {
+  /* Both views dissolve through the same theme color without a pause between them. */
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 14%;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--bg));
+}
+html.gl:is([data-view="0"], [data-view="1"]) #workspace::after {
+  height: 7%;
+}
+html.gl #workspace.scrolled #gl {
+  touch-action: pan-y pinch-zoom;
+}
+.project-tide {
+  display: none;
+}
+/* The scene stays pinned while the camera descends to the empty desk. That surface
+   dissolves into the page color with the projects already on it, so no edge scrolls past. */
+@supports (animation-timeline: scroll(root block)) and (animation-range: 0px 80dvh) {
+  @media (prefers-reduced-motion: no-preference) {
+    html.js:not(.lite, .nogl) .descent {
+      height: 190dvh;
+      margin-bottom: -90dvh;
+    }
+    html.js:not(.lite, .nogl) #workspace {
+      position: sticky;
+      top: 0;
+    }
+    /* Two counter-drifting mist layers rise from the bottom 2D section at different
+       parallax speeds, gradually engulfing the 3D desk from bottom to top into var(--bg). */
+    /* The solid area and its curved lip move as one sheet above both renderers.
+       Only the shallow leading edge stretches, so the project type stays sharp. */
+    html.js:not(.lite, .nogl) #workspace::after {
+      content: none;
+    }
+    html.gl:not(.lite) #workspace:not(.scrolled) .project-tide {
+      visibility: hidden;
+    }
+    html.js:not(.lite, .nogl) .project-tide {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: var(--z-tide);
+      touch-action: pan-y pinch-zoom;
+      background: var(--bg);
+      color: var(--bg);
+      animation: page-rise auto cubic-bezier(0.34, 0.18, 0.69, 0.76) both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 85dvh;
+    }
+    /* Extend the solid fill past the viewport during a reverse wheel step. */
+    .project-tide::after {
+      content: "";
+      position: absolute;
+      inset: calc(100% - 1px) 0 auto;
+      height: 14%;
+      background: inherit;
+    }
+    .project-tide::before,
+    .project-tide svg {
+      position: absolute;
+      bottom: calc(100% - 2px);
+      transform-origin: 50% 100%;
+      animation-timeline: scroll(root block);
+      animation-range: 0 85dvh;
+      animation-duration: auto;
+      animation-fill-mode: both;
+      animation-timing-function: cubic-bezier(0.34, 0.12, 0.36, 1);
+    }
+    .project-tide::before {
+      content: "";
+      left: 0;
+      width: 100%;
+      height: 48dvh;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 65% 96% at 6% 100%, var(--bg), transparent),
+        linear-gradient(
+          transparent 8%,
+          color-mix(in srgb, var(--bg) 6%, transparent) 40%,
+          color-mix(in srgb, var(--bg) 44%, transparent) 80%,
+          color-mix(in srgb, var(--bg) 84%, transparent)
+        );
+      animation-name: mist-plumes;
+    }
+    .project-tide svg {
+      pointer-events: none;
+      left: -15%;
+      width: 130%;
+      height: clamp(86px, 24dvh, 23vw);
+      animation-name: liquid-edge;
+    }
+    .project-tide use {
+      pointer-events: visiblePainted;
+    }
+    html.js:not(.lite, .nogl) .tx {
+      position: relative;
+      padding-top: clamp(20px, 3dvh, 42px);
+    }
+    #workspace.scrolled #expand:not(:focus-visible) {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #workspace.scrolled #sound:not(:focus-visible) {
+      opacity: 0;
+      pointer-events: none;
+    }
+    /* Editorial choreography paced directly to the rising mist: unclipped title float,
+       drawn hairline rules, and staggered rows emerging smoothly out of the fog. */
+    html.js:not(.lite, .nogl) .work .section-title {
+      position: relative;
+      border-bottom-color: transparent;
+    }
+    html.js:not(.lite, .nogl) .work .section-title::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: currentColor;
+      transform-origin: left center;
+      animation: rule-draw auto cubic-bezier(0.45, 0.08, 0.2, 1) both;
+      animation-timeline: scroll(root block);
+      animation-range: 18dvh 51dvh;
+    }
+    html.js:not(.lite, .nogl) .work .section-title h2 {
+      animation: title-rise auto cubic-bezier(0.36, 0.08, 0.23, 1) both;
+      animation-timeline: scroll(root block);
+      animation-range: 6dvh 34dvh;
+    }
+    html.js:not(.lite, .nogl) .work .section-title .range {
+      animation: meta-rise auto cubic-bezier(0.4, 0.05, 0.25, 1) both;
+      animation-timeline: scroll(root block);
+      animation-range: 18dvh 43dvh;
+    }
+    html.js:not(.lite, .nogl) .work details {
+      position: relative;
+      border-bottom-color: transparent;
+      animation: row-land auto cubic-bezier(0.4, 0.08, 0.25, 1) both;
+      animation-timeline: scroll(root block);
+    }
+    html.js:not(.lite, .nogl) .work details::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--rule);
+      transform-origin: left center;
+      animation: rule-draw auto cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-timeline: scroll(root block);
+    }
+    html.js:not(.lite, .nogl) .work details:nth-of-type(1),
+    html.js:not(.lite, .nogl) .work details:nth-of-type(1)::after {
+      animation-range: 24dvh 50dvh;
+    }
+    html.js:not(.lite, .nogl) .work details:nth-of-type(2),
+    html.js:not(.lite, .nogl) .work details:nth-of-type(2)::after {
+      animation-range: 30dvh 56dvh;
+    }
+    html.js:not(.lite, .nogl) .work details:nth-of-type(3),
+    html.js:not(.lite, .nogl) .work details:nth-of-type(3)::after {
+      animation-range: 36dvh 62dvh;
+    }
+    html.js:not(.lite, .nogl) .work details:nth-of-type(4),
+    html.js:not(.lite, .nogl) .work details:nth-of-type(4)::after {
+      animation-range: 42dvh 68dvh;
+    }
+    html.js:not(.lite, .nogl) .work details:nth-of-type(5),
+    html.js:not(.lite, .nogl) .work details:nth-of-type(5)::after {
+      animation-range: 48dvh 74dvh;
+    }
+    html.js:not(.lite, .nogl) .work details:nth-of-type(6),
+    html.js:not(.lite, .nogl) .work details:nth-of-type(6)::after {
+      animation-range: 54dvh 80dvh;
+    }
+    html.js:not(.lite, .nogl) .work details:nth-of-type(7),
+    html.js:not(.lite, .nogl) .work details:nth-of-type(7)::after {
+      animation-range: 60dvh 86dvh;
+    }
+    html.js:not(.lite, .nogl) .work details:nth-of-type(8),
+    html.js:not(.lite, .nogl) .work details:nth-of-type(8)::after {
+      animation-range: 66dvh 92dvh;
+    }
+    @keyframes page-rise {
+      from {
+        transform: translate3d(0, 100%, 0);
+      }
+      to {
+        transform: translate3d(0, 0, 0);
+      }
+    }
+    @keyframes mist-plumes {
+      from {
+        opacity: 0;
+        transform: scaleY(0.35);
+      }
+      46% {
+        opacity: 0.78;
+        transform: scaleY(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: scaleY(1.15);
+      }
+    }
+    @keyframes liquid-edge {
+      from {
+        transform: translate3d(-10%, 0, 0) scaleY(0);
+      }
+      38% {
+        transform: translate3d(-4%, 0, 0) scaleY(0.88);
+      }
+      70% {
+        transform: translate3d(6%, 0, 0) scaleY(0.68);
+      }
+      to {
+        transform: translate3d(10%, 0, 0) scaleY(1.05);
+      }
+    }
+    @keyframes title-rise {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+    @keyframes meta-rise {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+    @keyframes rule-draw {
+      from {
+        opacity: 0;
+        transform: scaleX(0.16);
+      }
+      to {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+    }
+    @keyframes row-land {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+  }
+}
+#gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  touch-action: none;
+}
+html.gl #gl {
+  display: block;
+}
+/* Both live renderers already draw the wall and animate its light. */
+html.gl:not(.lite) .room {
+  display: none;
+}
+html[data-renderer="canvas"] #gl {
+  position: absolute;
+}
+html[data-renderer="canvas"] #workspace:not(.scrolled) {
+  animation: none;
+}
+html.gl:not(.lite) body:has(#workspace:not(.scrolled)) {
+  transition: none;
+}
+html[data-renderer="canvas"] body {
+  transition: none;
+}
+.monitor-detail {
+  position: absolute;
+  pointer-events: none;
+}
+#monitor-os {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1600px;
+  height: 933px;
+  transform-origin: 0 0;
+  border: 0;
+  z-index: var(--z-monitor);
+  visibility: hidden;
+  opacity: 0;
+  contain: strict;
+  /* Leave the lanyard, clasp and card in front of the desktop. */
+  clip-path: polygon(
+    var(--strap) 2px,
+    1598px 2px,
+    1598px 931px,
+    var(--card-right) 931px,
+    var(--card-right) var(--card-top),
+    var(--strap) var(--card-top)
+  );
+}
+html.gl #monitor-os[data-ready] {
+  visibility: visible;
+}
+html.gl #monitor-os[data-live] {
+  opacity: 1;
+}
+#monitor-os[data-live] {
+  will-change: transform;
+}
+#monitor-os[inert] {
+  pointer-events: none;
+}
+#monitor-os[data-sleep] {
+  display: none;
+}
+html.gl #monitor-os[data-dolly] {
+  visibility: hidden;
+  pointer-events: none;
+}
+#monitor-os:hover ~ #expand,
+#monitor-os:focus ~ #expand {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* Room layers stay behind WebGL, with a separate hit target for the pendant. */
+.room,
+#lamp {
+  display: none;
+}
+.room {
+  position: fixed;
+  pointer-events: none;
+  inset: 0;
+  background: var(--bg);
+  overflow: hidden;
+}
+.room::before,
+.room::after {
+  content: "";
+  position: absolute;
+  transform: scaleX(-1);
+  right: calc(var(--pendant) - var(--room-w) * 0.133);
+  top: calc(var(--lamp-y) - var(--room-h) * 0.28);
+  width: var(--room-w);
+  height: var(--room-h);
+  background: center / cover no-repeat;
+  mask-image: linear-gradient(#222 50%, transparent 99%);
+}
+.room::before {
+  background-image: url("assets/pendant-day.webp");
+}
+.room::after {
+  background-image: url("assets/pendant-night.webp");
+  opacity: 0;
+  transition: opacity 0.36s ease;
+}
+html.js:not(.lite) .room {
+  background:
+    radial-gradient(
+      ellipse at var(--window-x, 88%) 22%,
+      var(--window-light, #fbf8ef),
+      transparent 56%
+    ),
+    linear-gradient(125deg, #e4e3df, #f8f8f7 75%);
+}
+html.js:not(.lite) .room::after {
+  inset: 0;
+  width: auto;
+  height: auto;
+  transform: none;
+  mask-image: none;
+  background: radial-gradient(ellipse at 6% 27%, #3c4046, #202227 74%);
+}
+html[data-theme="dark"] .room::after {
+  opacity: 1;
+}
+/* Keep the introduction clear of the suspended badge and globe. */
+.desk-intro {
+  position: absolute;
+  z-index: var(--z-intro);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.35s ease,
+    visibility 0.35s ease;
+  top: 10%;
+  left: 6.5%;
+  pointer-events: none;
+  color: #192d4b;
+  font-size: clamp(18px, 2.25vw, 40px);
+  letter-spacing: -0.055em;
+  font-weight: 650;
+}
+html.js:not(.gl, .lite, .nogl) .desk-intro,
+html.gl:not(.lite)[data-view="0"] #workspace:not(.scrolled) .desk-intro {
+  opacity: 1;
+  visibility: visible;
+}
+/* The outlined name fills with ink as the 3D scene loads. The ink window and the lettering
+   move by equal, opposite amounts, so only transforms change and a busy page cannot stall them. */
+.wordmark {
+  --size: min(20vw, 33dvh);
+  --edge: calc(var(--size) * 0.16);
+  --rest: calc((1 - var(--loaded, 0)) * (var(--size) + var(--edge) * 2));
+  position: relative;
+  width: var(--size);
+  margin: -0.06em 0 0 -0.08em;
+  transform: rotate(-7deg);
+}
+html.gl .wordmark {
+  --loaded: 1;
+}
+.wordmark img {
+  display: block;
+  width: var(--size);
+  height: auto;
+}
+.wordmark-outline {
+  opacity: 0.7;
+  transition: opacity 0.5s 1.6s ease;
+}
+html.gl .wordmark-outline {
+  opacity: 0;
+}
+.wordmark-ink {
+  position: absolute;
+  inset: 0 calc(var(--edge) * -1);
+  overflow: hidden;
+  mask-image: linear-gradient(to left, transparent, #000 12%);
+  transform: translateX(calc(var(--rest) * -1)) skewX(-12deg);
+}
+.wordmark-ink img {
+  margin-left: var(--edge);
+  transform: translateX(var(--rest)) skewX(12deg);
+}
+.wordmark-ink,
+.wordmark-ink img {
+  transition: transform 2.2s cubic-bezier(0.3, 0.5, 0.5, 1);
+}
+html:not(.gl) .wordmark-ink,
+html:not(.gl) .wordmark-ink img {
+  will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desk-intro span {
+    display: block;
+    animation: greet 0.5s ease-out both;
+  }
+}
+@keyframes greet {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+html[data-theme="dark"] .desk-intro {
+  color: #f6eddc;
+}
+html[data-theme="dark"] .desk-intro img {
+  filter: brightness(0) invert(0.96);
+}
+@media (max-aspect-ratio: 1 / 1) {
+  .desk-intro {
+    top: 12%;
+    left: 7%;
+    font-size: clamp(22px, 4.5vw, 36px);
+  }
+  .wordmark {
+    --size: 32vw;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .desk-intro {
+    top: 7%;
+    left: 5%;
+  }
+  .wordmark {
+    --size: 24dvh;
+  }
+}
+@media (min-aspect-ratio: 21 / 10) {
+  .desk-intro {
+    left: 12%;
+  }
+}

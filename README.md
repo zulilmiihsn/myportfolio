@@ -18,7 +18,8 @@ bun run serve
 ## Verifikasi & Deploy
 
 ```bash
-bun run verify                    # Biome check + scripts/audit.mjs
+bun run verify                    # Biome check + scripts/audit.mjs (strict CSP, versi, aset)
+bun run build:css                 # Gabungkan styles/*.css -> styles.css
 bun run format                    # Format seluruh berkas via Biome
 bun scripts/deploy.mjs --stage    # Siapkan salinan bersih Cloudflare Pages tanpa deploy
 bun scripts/deploy.mjs            # Jalankan verify lalu deploy ke Cloudflare Pages
@@ -26,11 +27,11 @@ bun scripts/deploy.mjs            # Jalankan verify lalu deploy ke Cloudflare Pa
 
 ## Arsitektur Kode
 
-- **`index.html`, `styles.css`, `assets/brands/brands.css`**: Struktur semantik, metadata, boot IIFE, sistem token CSS (`--z-*`, warna, `dvh`), dan seksi merek.
-- **`portfolio.js` + `host/`** (`audio.js`, `monitor-bridge.js`, `renderer-host.js`, `scroll-step.js`, `showcase.js`, `ui.js`): Entry point ES module untuk orkestrasi WebGL/Worker/Canvas/Lite, jembatan iframe iLmi, audio Web Audio, lightbox/galeri, i18n, dan navigasi gulir.
-- **`studio.js` + `studio/`** (24 modul ES termasuk `config.js`, `scene.js`, `camera.js`, `card.js`, `card-art.js`, `badge.js`, `rope.js`, `shaders.js`, `shadows.js`, `globe.js`, `keyboard.js`, `pendant.js`, `lighting.js`, `monitor.js`, `room.js`, `wall.js`, `input.js`, `lifecycle.js`, `render.js`, `desktop-cache.js`, `slides.js`, `viewer.js`, `warmup.js`, dan `lite.js` yang dimuat malas hanya saat fallback): Adegan Three.js, fisika tali Verlet, dan pencahayaan dinamis pada OffscreenCanvas Worker atau WebGL utama.
+- **`index.html`, `styles/` -> `styles.css`, `assets/brands/brands.css`**: Struktur semantik tanpa inline `<script>`/`<style>` (CSP ketat `script-src 'self'`), sistem token CSS (`--z-*`, warna, `dvh`), 6 partial CSS terkompilasi oleh `scripts/build-css.mjs`, dan seksi merek.
+- **`portfolio.js` + `host/`**: Entry point ES module bersama 15 modul terpisah (`boot-head.js`, `boot-opening.js`, `audio.js`, `control-layout.js`, `fallbacks.js`, `input-bridge.js`, `monitor-bridge.js`, `renderer-host.js`, `scene-commands.js`, `scroll-step.js`, `showcase.js`, `sky.js`, `studio-loader.js`, `ui.js`, `worker-link.js`).
+- **`studio.js` + `studio/`** (29 modul ES termasuk `desk-surface.js`, `scene-setup.js`, `strap-rig.js`, dan `canvas-{globe,layers,parts}.js` + `lite.js` yang dimuat malas): Adegan Three.js, fisika tali Verlet 24 iterasi, zero-alloc `updStrap`, dan pencahayaan dinamis.
 - **`desk-canvas.js`**: Renderer fallback Canvas 2D dengan dirty-rect dan lapisan detail monitor jika WebGL/GLB tidak tersedia.
-- **`ilmi/portfolio.jsx` + `ilmi/os/`** (19 modul: `about.jsx`, `bars.jsx`, `contact.jsx`, `data.js`, `finder.jsx`, `gallery.jsx`, `input.js`, `launcher.jsx`, `maps.jsx`, `notes.jsx`, `parts.jsx`, `registry.jsx`, `resume.jsx`, `safari.jsx`, `session.js`, `settings.jsx`, `spotlight.jsx`, `terminal.jsx`, `windows.js`): Shell OS 12 aplikasi yang membaca data proyek, desain, dan kontak dari halaman utama, dibundel oleh `ilmi/build.mjs` menjadi `ilmi/desktop.js` dan `ilmi/shell.css`.
+- **`ilmi/portfolio.jsx` + `ilmi/os/` + `ilmi/styles/`**: Shell OS 12 aplikasi + 8 partial CSS yang dibundel oleh `ilmi/build.mjs` menjadi `ilmi/desktop.js`, `ilmi/shell.css`, `ilmi/portfolio.css`, dan `ilmi/boot.js` dengan hash `?v=` otomatis.
 - **`_headers`, `.editorconfig`, `.gitattributes`, `biome.json`, `scripts/audit.mjs`**: Header keamanan (CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy`) dan cache control Cloudflare Pages, konsistensi LF, lint, serta gerbang kualitas otomatis.
 
 ## Alur Build, Ekspor & Uji iLmi

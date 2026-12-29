@@ -26,8 +26,8 @@ export function setupAudio(root) {
     const keyboard = kind === 'keyDown' || kind === 'keyUp';
     if (keyboard && now - lastKeySound < 18) return;
     try {
-      unlockAudio();
       if (!audio) return;
+      if (audio.state !== 'running') unlockAudio();
       if (!samples.has(kind)) {
         const { duration, hz, volume } = timbres[kind],
           rate = audio.sampleRate;
@@ -114,18 +114,9 @@ export function setupAudio(root) {
   });
   addEventListener('themechange', () => play(root.dataset.theme === 'dark' ? 'lampOff' : 'lampOn'));
 
-  // Set up the audio engine during idle time so creating AudioContext
-  // never blocks the first click or drag on the main thread.
-  // Playback remains subject to the browser's user-gesture requirement.
-  function warmup() {
-    window.requestIdleCallback?.(() => {
-      if (document.hidden || !enabled || !AudioEngine || audio) return;
-      try {
-        audio = new AudioEngine();
-        if (audio.state === 'running') unlock.abort();
-      } catch {}
-    });
-  }
+  // Defer AudioContext construction to the first user gesture so WASAPI/CoreAudio
+  // initialization never blocks the main thread during idle boot or camera animations.
+  function warmup() {}
 
   return { play, pans, warmup };
 }

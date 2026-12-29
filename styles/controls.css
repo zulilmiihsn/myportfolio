@@ -1,0 +1,286 @@
+html.gl:not(.lite) #lamp {
+  right: auto;
+  left: var(--lx);
+  top: var(--ly);
+  width: var(--lw);
+  height: var(--lh);
+  transform: translate(-50%, -50%);
+  visibility: var(--lamp-visible, hidden);
+}
+#lamp {
+  position: fixed;
+  z-index: var(--z-lamp);
+  right: var(--pendant);
+  top: var(--lamp-y);
+  width: max(48px, calc(var(--room-w) * 0.116));
+  height: max(48px, calc(var(--room-h) * 0.132));
+  transform: translate(50%, -50%);
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  outline-offset: 3px;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+html.gl:not(.lite) #lamp:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+#sound {
+  position: absolute;
+  right: clamp(10px, 2vw, 28px);
+  bottom: clamp(10px, 2vw, 24px);
+  z-index: var(--z-sound);
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0.72;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+#sound:hover,
+#sound:focus-visible {
+  opacity: 1;
+}
+#sound:active {
+  transform: scale(0.98);
+}
+#sound[aria-pressed="true"] .mute,
+#sound[aria-pressed="false"] .waves {
+  display: none;
+}
+@media (orientation: portrait) {
+  body {
+    --room-w: clamp(146vw, 98dvh, 170vw);
+    --pendant: 14vw;
+    --lamp-y: min(12dvh, 24vw);
+  }
+  .room::before,
+  .room::after {
+    mask-image: linear-gradient(#222 53%, transparent 97%);
+  }
+}
+#globe {
+  --size: clamp(76px, min(10vw, 17dvh), 160px);
+  position: absolute;
+  z-index: var(--z-globe);
+  left: 9%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  width: var(--size);
+  height: calc(var(--size) + 25px);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+#globe:active {
+  cursor: grabbing;
+}
+.orb {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.orb::before {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    -5px 10px 12px -5px #10131a3d,
+    0 20px 24px -8px #111a261f;
+}
+html:not(.gl) .orb::before,
+.lite .orb::before {
+  background:
+    radial-gradient(circle at 68% 28%, #ffffff63, transparent 32%, #05091b8c 82%),
+    url("assets/globe.webp") 83% 50% / 240% 120%;
+  transition: background-position 0.7s cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+html[lang="en"]:not(.gl) .orb::before,
+html[lang="en"].lite .orb::before {
+  background-position: 50% 25%;
+}
+.lang-pair {
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+.lang-pair span {
+  opacity: 0.74;
+}
+html[lang="id"] .lang-pair span:first-child,
+html[lang="en"] .lang-pair span:last-child {
+  opacity: 1;
+  font-weight: 600;
+}
+#globe:focus-visible {
+  outline-offset: 6px;
+  border-radius: 16px;
+}
+@media (min-aspect-ratio: 1 / 1) and (max-aspect-ratio: 3 / 2) {
+  #globe {
+    left: 7.6%;
+    --size: clamp(56px, 9vw, 120px);
+  }
+}
+@media (orientation: portrait) {
+  #globe {
+    left: 4%;
+    top: var(--lamp-y);
+    transform: translateY(-40%);
+    --size: clamp(62px, 19vw, 94px);
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #globe {
+    top: 61%;
+    --size: clamp(48px, 15dvh, 75px);
+  }
+}
+html.gl:not(.lite) #globe {
+  left: var(--gx);
+  right: auto;
+  top: var(--gy);
+  transform: translate(-50%, -50%);
+  width: var(--diameter);
+  height: var(--diameter);
+  border-radius: 50%;
+}
+html.gl:not(.lite) .orb {
+  border-radius: 50%;
+}
+html.gl:not(.lite) .orb::before {
+  display: none;
+}
+html.gl:not(.lite) .lang-pair {
+  position: absolute;
+  left: calc(50% + var(--label-x));
+  top: calc(50% + var(--label-y));
+  transform: translate(-50%, -50%);
+  width: max(44%, 48px);
+  height: max(14%, 24px);
+  opacity: 0;
+  gap: 0;
+}
+html.gl:not(.lite) .lang-pair span {
+  flex: 1;
+  height: 100%;
+}
+html:not(.js) #globe,
+html:not(.js) #language {
+  display: none;
+}
+@media (orientation: landscape) {
+  html.lite #globe {
+    left: 6%;
+    top: 55%;
+    --size: clamp(48px, 8vw, 112px);
+  }
+}
+#expand {
+  --face: 16px;
+  position: absolute;
+  z-index: var(--z-expand);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity 0.18s ease;
+}
+/* 44px hit area around the 30px by 32px control. */
+#expand::before {
+  content: "";
+  position: absolute;
+  inset: -6px -7px;
+}
+#expand[hidden] {
+  display: none;
+}
+html.lite #expand {
+  top: 24px;
+  left: calc(100% - 26px);
+}
+html.lite #expand,
+#expand:focus-visible,
+#expand:hover,
+#expand.reveal {
+  opacity: 0.78;
+  pointer-events: auto;
+}
+#expand:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+#expand svg,
+#showcase svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#expand svg {
+  width: var(--face);
+  height: var(--face);
+  stroke-width: 1.9;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#expand path {
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#expand:is(:hover, :focus-visible) path:first-child {
+  transform: translate(1px, -1px);
+}
+#expand:is(:hover, :focus-visible) path:last-child {
+  transform: translate(-1px, 1px);
+}
+#expand:focus-visible {
+  outline: none;
+}
+#expand:focus-visible svg {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+#expand:active svg {
+  transform: scale(0.92);
+  transition-duration: 0.09s;
+}
+#expand:active path {
+  transform: none;
+  transition-duration: 0.09s;
+}
+@media (forced-colors: active) {
+  #expand svg {
+    color: ButtonText;
+    filter: none;
+  }
+}

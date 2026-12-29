@@ -1,7 +1,7 @@
-import { setupAudio } from './host/audio.js?v=82';
-import { startRenderer } from './host/renderer-host.js?v=82';
-import { setupShowcase } from './host/showcase.js?v=82';
-import { setupPreviews, setupUI } from './host/ui.js?v=82';
+import { setupAudio } from './host/audio.js?v=83';
+import { startRenderer } from './host/renderer-host.js?v=83';
+import { setupShowcase } from './host/showcase.js?v=83';
+import { setupPreviews, setupUI } from './host/ui.js?v=83';
 
 async function main() {
   const root = document.documentElement;
@@ -11,6 +11,7 @@ async function main() {
   const contacts = Array.from(document.querySelectorAll('#contacts a')).slice(0, 3);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch = matchMedia('(pointer:coarse)').matches;
+  if (root.lang === 'en') announce.textContent = 'Loading';
 
   try {
     setupUI();

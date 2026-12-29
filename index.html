@@ -7,85 +7,25 @@
 <meta name="description" content="Portofolio Zul Ilmi Ihsan, Product Engineer dan Forward Deployed Engineer di Samarinda. Saya juga mengerjakan desain grafis untuk usaha lokal.">
 <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="assets/logo-z.svg" type="image/svg+xml" sizes="any">
-<script>(()=>{const r=document.documentElement;let t=null;try{t=localStorage.getItem('zi-theme');if(localStorage.getItem('zi-lang')==='en')r.lang='en'}catch{}r.setAttribute('data-theme',t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));r.classList.add('js')})();</script>
-<script>
-(() => {
-  function openingAsset() {
-    const root = document.documentElement;
-    const shape = matchMedia('(max-aspect-ratio:1/1)').matches ? 'tall' : 'wide';
-    const theme = root.dataset.theme === 'dark' ? 'dark' : 'light';
-    const lang = root.lang === 'en' ? 'en' : 'id';
-    return 'assets/start-' + shape + '-' + theme + '-' + lang + '.webp?v=64';
-  }
-
-  window.__portfolioBoot = { openingAsset };
-  const firstImage = document.createElement('link');
-  firstImage.rel = 'preload';
-  firstImage.as = 'image';
-  firstImage.fetchPriority = 'high';
-  firstImage.href = openingAsset();
-  document.head.append(firstImage);
-})();
-</script>
+<script src="host/boot-head.js?v=83"></script>
 <link rel="preload" href="assets/vendor/jakarta.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="styles.css?v=82" as="style">
-<link rel="stylesheet" href="styles.css?v=82">
-<link rel="stylesheet" href="assets/brands/brands.css?v=82">
-<script>
-// Warm the module cache for the studio worker/page fallback; skipped where
-// Worker or OffscreenCanvas is missing (lite mode never imports them).
-if ('Worker' in window && window.OffscreenCanvas) {
-  for (const href of [
-    'assets/vendor/three.module.min.js',
-    'studio/badge.js?v=82',
-    'studio/camera.js?v=82',
-    'studio/card-art.js?v=82',
-    'studio/card.js?v=82',
-    'studio/config.js?v=82',
-    'studio/desktop-cache.js?v=82',
-    'studio/globe.js?v=82',
-    'studio/input.js?v=82',
-    'studio/keyboard.js?v=82',
-    'studio/lifecycle.js?v=82',
-    'studio/lighting.js?v=82',
-    'studio/monitor.js?v=82',
-    'studio/pendant.js?v=82',
-    'studio/render.js?v=82',
-    'studio/room.js?v=82',
-    'studio/rope.js?v=82',
-    'studio/scene.js?v=82',
-    'studio/shaders.js?v=82',
-    'studio/shadows.js?v=82',
-    'studio/slides.js?v=82',
-    'studio/viewer.js?v=82',
-    'studio/wall.js?v=82',
-    'studio/warmup.js?v=82',
-    'assets/vendor/addons/loaders/GLTFLoader.js?v=4',
-    'assets/vendor/addons/geometries/RoundedBoxGeometry.js?v=4',
-    'assets/vendor/addons/environments/RoomEnvironment.js?v=4'
-  ]) {
-    const link = document.createElement('link');
-    link.rel = 'modulepreload';
-    link.href = href;
-    document.head.append(link);
-  }
-}
-</script>
-<link rel="modulepreload" href="./host/audio.js?v=82">
-<link rel="modulepreload" href="./host/monitor-bridge.js?v=82">
-<link rel="modulepreload" href="./host/renderer-host.js?v=82">
-<link rel="modulepreload" href="./host/scroll-step.js?v=82">
-<link rel="modulepreload" href="./host/showcase.js?v=82">
-<link rel="modulepreload" href="./host/ui.js?v=82">
-<script type="module" src="portfolio.js?v=82"></script>
-<style>
-:root{--f:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;--bg:#ffffff;--ink:#17191d}
-html[data-theme=dark]{--bg:#1f2124;--ink:#ececea}
-body{margin:0;background:var(--bg);color:var(--ink)}
-html.js #workspace{position:relative;height:100dvh;contain:paint}
-#opening{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-html.lite #opening{display:none}
-</style>
+<link rel="preload" href="styles.css?v=83" as="style">
+<link rel="stylesheet" href="styles.css?v=83">
+<link rel="stylesheet" href="assets/brands/brands.css?v=83">
+<link rel="modulepreload" href="./host/audio.js?v=83">
+<link rel="modulepreload" href="./host/control-layout.js?v=83">
+<link rel="modulepreload" href="./host/fallbacks.js?v=83">
+<link rel="modulepreload" href="./host/input-bridge.js?v=83">
+<link rel="modulepreload" href="./host/monitor-bridge.js?v=83">
+<link rel="modulepreload" href="./host/renderer-host.js?v=83">
+<link rel="modulepreload" href="./host/scene-commands.js?v=83">
+<link rel="modulepreload" href="./host/scroll-step.js?v=83">
+<link rel="modulepreload" href="./host/showcase.js?v=83">
+<link rel="modulepreload" href="./host/sky.js?v=83">
+<link rel="modulepreload" href="./host/studio-loader.js?v=83">
+<link rel="modulepreload" href="./host/ui.js?v=83">
+<link rel="modulepreload" href="./host/worker-link.js?v=83">
+<script type="module" src="portfolio.js?v=83"></script>
 </head>
 <body>
 <main>
@@ -97,71 +37,7 @@ html.lite #opening{display:none}
 <div id="workspace" data-preview-rev="7b22c30bc2192be6">
 <div class="room" aria-hidden="true"></div>
 <img id="opening" decoding="async" fetchpriority="high" alt="" width="1920" height="900">
-<script>
-(()=> {
-  const opening=document.getElementById('opening');
-  const tall=matchMedia('(max-aspect-ratio:1/1)');
-  const boot=window.__portfolioBoot;
-  delete window.__portfolioBoot;
-  const previewListeners=new AbortController();
-  const {signal}=previewListeners;
-  function preview(){
-    if(!opening.isConnected)return;
-    opening.src=boot.openingAsset();
-  }
-  preview();
-  tall.addEventListener('change',preview,{signal});
-  addEventListener('themechange',preview,{signal});
-  addEventListener('portfolio-language',preview,{signal});
-  window.__releaseBootScroll=()=>previewListeners.abort();
-  // Hold premature top-of-page scrolls while 3D boots without locking native
-  // scroll restoration on deep-scrolled reloads or #projects hash links.
-  if(!location.hash||location.hash==='#top'){
-    // Drawing the sections below would compete with the 3D scene for the GPU.
-    const page=document.documentElement;
-    const reveal=()=>page.classList.remove('booting');
-    page.classList.add('booting');
-    addEventListener('scroll',reveal,{once:true,passive:true});
-    let touchY=null;
-    const nudge=()=>{
-      window.__bootScroll=true;
-      // The greeting answers the scroll until the scene can move.
-      document.querySelector('.desk-intro')?.animate({translate:['0','0 -10px','0']},{duration:360,easing:'ease-out'});
-    };
-    const onWheel=(e)=>{
-      if(window.scrollY>0||e.ctrlKey||e.metaKey||e.deltaY<=0)return;
-      e.preventDefault();
-      nudge();
-    };
-    const onTouchStart=(e)=>{touchY=e.touches[0]?.clientY??null};
-    const onTouchMove=(e)=>{
-      if(window.scrollY>0||touchY===null)return;
-      const y=e.touches[0]?.clientY??touchY;
-      if(touchY-y>6){e.preventDefault();nudge()}
-    };
-    const onKey=(e)=>{
-      if(window.scrollY>0||e.ctrlKey||e.metaKey||e.altKey)return;
-      if(e.key===' '&&e.target instanceof Element&&e.target.closest('button,a,input,textarea,select,[contenteditable]'))return;
-      if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();nudge()}
-    };
-    window.addEventListener('wheel',onWheel,{passive:false});
-    window.addEventListener('touchstart',onTouchStart,{passive:true});
-    window.addEventListener('touchmove',onTouchMove,{passive:false});
-    window.addEventListener('keydown',onKey,{passive:false});
-    const release=()=>{
-      reveal();
-      previewListeners.abort();
-      clearTimeout(failsafe);
-      window.removeEventListener('wheel',onWheel);
-      window.removeEventListener('touchstart',onTouchStart);
-      window.removeEventListener('touchmove',onTouchMove);
-      window.removeEventListener('keydown',onKey);
-    };
-    const failsafe=setTimeout(release,15000);
-    window.__releaseBootScroll=release;
-  }
-})();
-</script>
+<script src="host/boot-opening.js?v=83"></script>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="project-tide" aria-hidden="true">
   <svg viewBox="0 0 1440 240" preserveAspectRatio="none" fill="currentColor" focusable="false" aria-hidden="true">
@@ -207,12 +83,6 @@ html.lite #opening{display:none}
         </div>
       </div>
       <span id="announcement" class="sr-only" role="status">Memuat</span>
-      <script>
-        (() => {
-          if (document.documentElement.lang === 'en')
-            document.getElementById('announcement').textContent = 'Loading';
-        })();
-      </script>
 </div>
 </div>
 

@@ -27,6 +27,8 @@ const skippedPaths = new Set([
   '.gitignore',
   '.gitattributes',
   'v1.html',
+  'styles',
+  'ilmi/styles',
   'ilmi/os'
 ]);
 // Junk files excluded at any depth.

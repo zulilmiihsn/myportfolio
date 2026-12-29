@@ -1,4 +1,4 @@
-export const desktopURL = 'ilmi/index.html?v=82';
+export const desktopURL = 'ilmi/index.html?v=83';
 
 export function setupMonitor({ workspace, viewer, root, signal, send, setControlStyle }) {
   let embedded,
@@ -8,10 +8,7 @@ export function setupMonitor({ workspace, viewer, root, signal, send, setControl
     pendingTap,
     mountTimer = 0,
     wallpaperTimer = 0,
-    wasZooming = false,
-    clipStrap = 0,
-    clipCardRight = 0,
-    clipCardTop = 933;
+    wasZooming = false;
   function cancelMountTimer() {
     if (!mountTimer) return;
     clearTimeout(mountTimer);
@@ -28,17 +25,25 @@ export function setupMonitor({ workspace, viewer, root, signal, send, setControl
       if (!signal.aborted && !document.hidden && !scrollY && !wasZooming) send('prepareWallpaper');
     }, 1800);
   }
+  function syncMonitorCover() {
+    if (!embedded?.hasAttribute('data-live')) return;
+    const active = !embedded.hasAttribute('data-sleep') && !embedded.hasAttribute('data-dolly');
+    send('monitorCover', { active });
+  }
   function setMonitorSleep(sleep) {
     if (!embedded || embedded.hasAttribute('data-sleep') === sleep) return;
     embedded.toggleAttribute('data-sleep', sleep);
-    if (embedded.hasAttribute('data-live')) send('monitorCover', { active: !sleep });
+    syncMonitorCover();
     if (!sleep && embedded.hasAttribute('data-ready')) syncMonitorClip();
+  }
+  function setMonitorDolly(dolly) {
+    if (!embedded || embedded.hasAttribute('data-dolly') === dolly) return;
+    embedded.toggleAttribute('data-dolly', dolly);
+    syncMonitorCover();
+    if (!dolly && embedded.hasAttribute('data-ready')) syncMonitorClip();
   }
   function syncMonitorClip(bounds = screen) {
     if (!embedded || embedded.hasAttribute('data-sleep') || !bounds) return;
-    clipStrap = bounds.strap;
-    clipCardRight = bounds.cardRight;
-    clipCardTop = bounds.cardTop;
     setControlStyle(embedded, '--card-right', bounds.cardRight + 'px');
     setControlStyle(embedded, '--strap', bounds.strap + 'px');
     setControlStyle(embedded, '--card-top', bounds.cardTop + 'px');
@@ -183,24 +188,16 @@ export function setupMonitor({ workspace, viewer, root, signal, send, setControl
     if (embedded && embedded.parentElement === workspace) {
       const live = embedded.hasAttribute('data-live');
       const sleep = bounds.bottom <= 0 || covered || (!live && (scrolled || zooming || view === 0));
-      if (!sleep) {
+      // Hide a live iframe with visibility:hidden during camera dolly instead of
+      // display:none so Chromium skips compositing without destroying layout on wake.
+      const dolly = live && !sleep && (zooming || view === 0);
+      if (!sleep && !dolly) {
         setControlStyle(embedded, 'transform', bounds.transform);
-        // Freeze the polygon clip mask across camera zooms so Chromium keeps
-        // the 1600x933 iframe on the GPU compositor instead of re-rasterizing
-        // clip-path every frame. Re-sync exact bounds once settled or dragging.
-        if (!zooming) {
-          syncMonitorClip(bounds);
-        } else if (!wasZooming) {
-          const safeStrap = Math.max(clipStrap, bounds.strap + 8);
-          const safeCardRight = Math.max(clipCardRight, bounds.cardRight + 12);
-          const safeCardTop = Math.min(clipCardTop, bounds.cardTop - 8);
-          setControlStyle(embedded, '--strap', safeStrap + 'px');
-          setControlStyle(embedded, '--card-right', safeCardRight + 'px');
-          setControlStyle(embedded, '--card-top', safeCardTop + 'px');
-        }
+        syncMonitorClip(bounds);
       }
       setMonitorSleep(sleep);
-      const inert = view === 0 || scrolled || !embedded.hasAttribute('data-ready');
+      setMonitorDolly(dolly);
+      const inert = view === 0 || zooming || scrolled || !embedded.hasAttribute('data-ready');
       if (embedded.inert !== inert) embedded.inert = inert;
     }
     wasZooming = zooming;

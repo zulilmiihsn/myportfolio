@@ -6,6 +6,7 @@
     "lint": "bunx @biomejs/biome lint .",
     "check": "bunx @biomejs/biome check .",
     "check:fix": "bunx @biomejs/biome check --write .",
+    "build:css": "bun scripts/build-css.mjs",
     "audit": "bun scripts/audit.mjs",
     "verify": "bun run check && bun run audit",
     "serve": "bun scripts/serve.mjs"

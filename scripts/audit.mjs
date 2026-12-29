@@ -1,4 +1,4 @@
-// Automated repository quality gate: checks code hygiene, security, assets, headers, and versions.
+// Automated repository quality gate: checks code hygiene, strict CSP, assets, headers, and versions.
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,13 +24,19 @@ const hostModules = readdirSync(join(root, 'host'))
 const studioModules = readdirSync(join(root, 'studio'))
   .filter((f) => f.endsWith('.js'))
   .map((f) => `studio/${f}`);
+const rootStylePartials = readdirSync(join(root, 'styles'))
+  .filter((f) => f.endsWith('.css'))
+  .map((f) => `styles/${f}`);
+const ilmiStylePartials = readdirSync(join(root, 'ilmi/styles'))
+  .filter((f) => f.endsWith('.css'))
+  .map((f) => `ilmi/styles/${f}`);
 const ilmiModules = readdirSync(join(root, 'ilmi/os'))
   .filter((f) => /\.(?:js|jsx)$/.test(f))
   .map((f) => `ilmi/os/${f}`);
 
 const runtimeSources = [
   'index.html',
-  'styles.css',
+  ...rootStylePartials,
   'assets/brands/brands.css',
   'portfolio.js',
   ...hostModules,
@@ -38,13 +44,16 @@ const runtimeSources = [
   ...studioModules,
   'desk-canvas.js',
   'ilmi/index.html',
-  'ilmi/portfolio.css',
+  'ilmi/boot.js',
+  ...ilmiStylePartials,
   'ilmi/portfolio.jsx',
   ...ilmiModules
 ];
 
 const allCodeText = [
   ...runtimeSources,
+  'styles.css',
+  'ilmi/portfolio.css',
   'ilmi/desktop.js',
   'ilmi/shell.css',
   'ilmi/build.mjs',
@@ -80,18 +89,25 @@ for (const rel of runtimeSources) {
   }
 }
 
-// 2. Security headers & LF check on _headers.
-const headersPath = join(root, '_headers');
-const headersRaw = readFileSync(headersPath, 'utf8');
+// 2. Strict CSP & security headers check on _headers and HTML documents.
+const headersRaw = readFileSync(join(root, '_headers'), 'utf8');
 if (headersRaw.includes('\r\n')) failures.push('_headers: contains CRLF line endings');
 for (const required of [
   'X-Content-Type-Options: nosniff',
   'Referrer-Policy:',
   'Permissions-Policy:',
-  'Content-Security-Policy:',
+  "script-src 'self';",
   '/host/*'
 ]) {
   if (!headersRaw.includes(required)) failures.push(`_headers: missing "${required}"`);
+}
+for (const htmlFile of ['index.html', 'ilmi/index.html']) {
+  const markup = readFileSync(join(root, htmlFile), 'utf8');
+  for (const match of markup.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
+    if (match[1].trim()) failures.push(`${htmlFile}: contains inline <script> body`);
+  }
+  if (/<style\b/i.test(markup)) failures.push(`${htmlFile}: contains inline <style> tag`);
+  if (/\son[a-z]+\s*=/i.test(markup)) failures.push(`${htmlFile}: contains inline on* handler`);
 }
 
 // 3. Cache-bust version consistency across entrypoints, host/, studio/, and ilmi/.
@@ -100,16 +116,14 @@ const versionSources = [
   'portfolio.js',
   ...hostModules,
   'studio.js',
-  ...studioModules,
-  'ilmi/index.html'
+  ...studioModules
 ];
 const versionPattern =
-  /(?:styles\.css|brands\.css|portfolio\.css|portfolio\.js|studio\.js|desk-canvas\.js|(?:host|studio)\/[\w-]+\.js|\.\/*[\w-]+\.js|ilmi\/index\.html)\?v=(\d+)/g;
+  /(?:styles\.css|brands\.css|portfolio\.js|studio\.js|desk-canvas\.js|(?:host|studio)\/[\w-]+\.js|\.\/*[\w-]+\.js|ilmi\/index\.html)\?v=(\d+)/g;
 const allVersions = new Set();
 for (const rel of versionSources) {
   const src = readFileSync(join(root, rel), 'utf8');
   for (const match of src.matchAll(versionPattern)) {
-    // Skip vendor addons (?v=4) which have their own independent vendor version.
     if (match[0].includes('vendor/')) continue;
     allVersions.add(match[1]);
   }
@@ -117,10 +131,18 @@ for (const rel of versionSources) {
 if (allVersions.size !== 1) {
   failures.push(`Inconsistent cache-bust versions found: ${[...allVersions].join(', ')}`);
 }
+const bootHead = readFileSync(join(root, 'host/boot-head.js'), 'utf8');
+for (const match of bootHead.matchAll(/'((?:studio|assets\/vendor)\/[^'?]+)(?:\?v=\d+)?'/g)) {
+  if (!existsSync(join(root, match[1]))) {
+    failures.push(`host/boot-head.js: preload target missing on disk (${match[1]})`);
+  }
+}
 const ilmiHtml = readFileSync(join(root, 'ilmi/index.html'), 'utf8');
-if (!/shell\.css\?v=/.test(ilmiHtml)) failures.push('ilmi/index.html: shell.css missing ?v= hash');
-if (!/desktop\.js\?v=/.test(ilmiHtml))
-  failures.push('ilmi/index.html: desktop.js missing ?v= hash');
+for (const asset of ['shell.css', 'portfolio.css', 'desktop.js', 'boot.js']) {
+  if (!new RegExp(`${asset.replace('.', '\\.')}\\?v=`).test(ilmiHtml)) {
+    failures.push(`ilmi/index.html: ${asset} missing ?v= hash`);
+  }
+}
 
 // 4. SVG hygiene check: forbid embedded C2PA manifests and script tags.
 for (const dir of ['assets', 'ilmi/media']) {
@@ -160,5 +182,5 @@ if (failures.length) {
 }
 
 console.log(
-  `AUDIT PASSED: ${runtimeSources.length} runtime files, version v=${[...allVersions][0]}, 0 var, 0 unsafe sinks, 0 mixed comments, 0 C2PA SVGs, 0 orphan assets.`
+  `AUDIT PASSED: ${runtimeSources.length} runtime files, version v=${[...allVersions][0]}, strict CSP, 0 inline scripts, 0 var, 0 unsafe sinks, 0 mixed comments, 0 C2PA SVGs, 0 orphan assets.`
 );

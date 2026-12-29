@@ -1,0 +1,126 @@
+.lite-stage {
+  position: absolute;
+  inset: 0;
+  perspective: 1200px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.lite-stage::before {
+  content: "";
+  position: absolute;
+  inset: 74% 0 0;
+  background: linear-gradient(#d2d5da, var(--bg));
+}
+html[data-theme="dark"] .lite-stage::before {
+  background: linear-gradient(#383b40, var(--bg));
+}
+.lite-stage button {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.lite-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lite-stage .display {
+  width: min(60vw, 98dvh);
+  position: relative;
+  left: 3%;
+  margin-top: -8dvh;
+  border: clamp(6px, 1.2vw, 16px) solid #1e2024;
+  border-radius: 12px;
+  background: #1e2024;
+  box-shadow: 0 20px 38px #11141a26;
+}
+.lite-stage .display::before,
+.lite-stage .display::after {
+  content: "";
+  position: absolute;
+  background: linear-gradient(90deg, #777d87, #c5c8cd, #898e97);
+  top: 100%;
+  left: 45%;
+  width: 10%;
+  height: 29%;
+  z-index: -1;
+}
+.lite-stage .display::after {
+  top: 128%;
+  left: 29%;
+  width: 42%;
+  height: 3%;
+  box-shadow: 0 8px 14px #10151f38;
+}
+.lite-stage .badge {
+  position: absolute;
+  left: 12%;
+  top: 35%;
+  width: min(22vw, 32dvh);
+  transform-origin: 50% -32dvh;
+  transform-style: preserve-3d;
+  touch-action: none;
+  cursor: grab;
+  transition: transform 0.8s cubic-bezier(0.21, 0.9, 0.3, 1.12);
+}
+.lite-stage .badge::before {
+  content: "";
+  position: absolute;
+  bottom: 98%;
+  height: 40dvh;
+  width: 19%;
+  left: 40.5%;
+  background:
+    linear-gradient(90deg, #ffffff30, transparent 15%, #18293833 80%, #ffffff40), var(--acc);
+  border-bottom: 12px solid #999ea4;
+}
+.lite-stage .badge canvas {
+  backface-visibility: hidden;
+  border-radius: 6%;
+  box-shadow: 0 12px 26px #15191d30;
+  transition: transform 0.6s ease;
+}
+.lite-stage .badge canvas:last-child {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+.lite-stage .badge[aria-pressed="true"] canvas:first-child {
+  transform: rotateY(-180deg);
+}
+.lite-stage .badge[aria-pressed="true"] canvas:last-child {
+  transform: rotateY(0);
+}
+.lite-stage .badge:active {
+  cursor: grabbing;
+  transition: none;
+}
+html[data-theme="dark"] .lite-stage .badge::before {
+  background-color: var(--yellow);
+}
+@media (max-aspect-ratio: 1 / 1) {
+  .lite-stage {
+    --monitor: min(89vw, 68dvh);
+    --card: min(36vw, 22dvh);
+  }
+  .lite-stage .display {
+    position: absolute;
+    top: 24%;
+    width: var(--monitor);
+    left: auto;
+    margin: 0;
+  }
+  .lite-stage .badge {
+    width: var(--card);
+    left: calc(50% - var(--monitor) * 0.37 - var(--card) * 0.3);
+    top: calc(24% + var(--monitor) * 0.56);
+    transform-origin: 50% calc(var(--monitor) * -0.56);
+  }
+  .lite-stage .badge::before {
+    height: calc(var(--monitor) * 0.56 + 1dvh);
+    width: 15%;
+    left: 42.5%;
+  }
+}
