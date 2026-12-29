@@ -1,6 +1,6 @@
 // Mechanical keyboard legend atlas, merged beveled keycap geometry, and press animation.
 
-import { FONT_FAMILY, roundedRect, SPECIAL_KEYS } from './config.js?v=81';
+import { FONT_FAMILY, KEYBOARD, roundedRect, SPECIAL_KEYS } from './config.js?v=82';
 
 const KEY_ROWS = [
   'Esc 1 2 3 4 5 6 7 8 9 0 - = Del',
@@ -14,7 +14,6 @@ export function createKeyboardSystem({
   THREE,
   RoundedBoxGeometry,
   renderer,
-  software,
   scene,
   surface,
   mkTex,
@@ -25,27 +24,26 @@ export function createKeyboardSystem({
   play,
   requestFrame
 }) {
-  const atlasCanvas = surface();
-  if (renderer) {
-    atlasCanvas.width = 2200;
-    atlasCanvas.height = 680;
-  }
-  const g = atlasCanvas.getContext('2d');
-  g.setTransform(2, 0, 0, 2, 0, 0);
-
   const keyRects = [];
   const keyMap = new Map();
   const activeKeys = new Set();
+  let g, capFill;
+  if (renderer) {
+    const atlasCanvas = surface();
+    atlasCanvas.width = 2200;
+    atlasCanvas.height = 680;
+    g = atlasCanvas.getContext('2d');
+    g.setTransform(2, 0, 0, 2, 0, 0);
 
-  g.fillStyle = '#737782';
-  g.fillRect(0, 0, 1100, 340);
-  const capFill = g.createLinearGradient(0, 0, 0, 340);
-  capFill.addColorStop(0, '#d4d7dc');
-  capFill.addColorStop(1, '#abb0b9');
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.font = '700 24px ' + FONT_FAMILY;
-
+    g.fillStyle = '#737782';
+    g.fillRect(0, 0, 1100, 340);
+    capFill = g.createLinearGradient(0, 0, 0, 340);
+    capFill.addColorStop(0, '#d4d7dc');
+    capFill.addColorStop(1, '#abb0b9');
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = '700 24px ' + FONT_FAMILY;
+  }
   KEY_ROWS.forEach((row, r) => {
     const labels = row.split(' ');
     const weights = labels.map((l) => (l === 'Space' ? 6 : l.length > 1 ? 1.55 : 1));
@@ -60,7 +58,8 @@ export function createKeyboardSystem({
       if (['Shift', 'Ctrl', 'Alt', 'Meta'].includes(label)) {
         code = (label === 'Ctrl' ? 'Control' : label) + (i < 3 ? 'Left' : 'Right');
       }
-      keyRects.push([x, y, w, code]);
+      if (!renderer) keyMap.set(code, { held: false, depth: 0, until: 0, x, y, w });
+      else keyRects.push([x, y, w, code]);
       if (renderer) {
         g.fillStyle = capFill;
         roundedRect(g, x, y, w, 52, 8);
@@ -72,79 +71,80 @@ export function createKeyboardSystem({
     });
   });
 
-  const keyTexture = mkTex(atlasCanvas);
-  // The key legends are seen at a grazing angle even at the widest camera position.
-  keyTexture.anisotropy = Math.min(8, maxAniso);
-
-  // Each raised key uses its legend from the same atlas in one draw call.
+  let positions, keyLight;
   const keyVertices = [];
-  const keyNormals = [];
-  const keyUV = [];
-  const keyShapes = new Map();
+  if (renderer) {
+    const keyTexture = mkTex(g.canvas);
+    // The key legends are seen at a grazing angle even at the widest camera position.
+    keyTexture.anisotropy = Math.min(8, maxAniso);
 
-  for (const [x, y, w, code] of keyRects) {
-    const kw = (w * 1.44) / 1100;
-    const kh = (0.46 * 52) / 340;
-    if (software) {
-      keyMap.set(code, { held: false, depth: 0, until: 0, x, y, w });
-      continue;
+    // Each raised key uses its legend from the same atlas in one draw call.
+
+    const keyNormals = [];
+    const keyUV = [];
+    const keyShapes = new Map();
+
+    for (const [x, y, w, code] of keyRects) {
+      const kw = (w * 1.44) / 1100;
+      const kh = (0.46 * 52) / 340;
+
+      // The legends differ but caps of equal width share the same bevel.
+      if (!keyShapes.has(kw)) keyShapes.set(kw, new RoundedBoxGeometry(kw, 0.024, kh, 1, 0.006));
+      const { position, normal } = keyShapes.get(kw).attributes;
+      keyMap.set(code, {
+        start: keyVertices.length,
+        count: position.count * 3,
+        held: false,
+        depth: 0,
+        until: 0,
+        x,
+        y,
+        w
+      });
+      for (let i = 0; i < position.count; i++) {
+        const u = position.getX(i) / kw + 0.5;
+        const v = position.getZ(i) / kh + 0.5;
+        const taper = 1 - 0.08 * (position.getY(i) / 0.024 + 0.5);
+        keyVertices.push(
+          ((x + w / 2) * 1.44) / 1100 - 0.72 + position.getX(i) * taper,
+          position.getY(i),
+          ((y + 26) * 0.46) / 340 - 0.23 + position.getZ(i) * taper
+        );
+        keyNormals.push(normal.getX(i), normal.getY(i), normal.getZ(i));
+        // Inset texture samples to prevent dark atlas gutters bleeding onto key edges.
+        keyUV.push((x + 3 + u * (w - 6)) / 1100, 1 - (y + 3 + v * 46) / 340);
+      }
     }
-    // The legends differ but caps of equal width share the same bevel.
-    if (!keyShapes.has(kw)) keyShapes.set(kw, new RoundedBoxGeometry(kw, 0.024, kh, 1, 0.006));
-    const { position, normal } = keyShapes.get(kw).attributes;
-    keyMap.set(code, {
-      start: keyVertices.length,
-      count: position.count * 3,
-      held: false,
-      depth: 0,
-      until: 0,
-      x,
-      y,
-      w
-    });
-    for (let i = 0; i < position.count; i++) {
-      const u = position.getX(i) / kw + 0.5;
-      const v = position.getZ(i) / kh + 0.5;
-      const taper = 1 - 0.08 * (position.getY(i) / 0.024 + 0.5);
-      keyVertices.push(
-        ((x + w / 2) * 1.44) / 1100 - 0.72 + position.getX(i) * taper,
-        position.getY(i),
-        ((y + 26) * 0.46) / 340 - 0.23 + position.getZ(i) * taper
-      );
-      keyNormals.push(normal.getX(i), normal.getY(i), normal.getZ(i));
-      // Inset texture samples to prevent dark atlas gutters bleeding onto key edges.
-      keyUV.push((x + 3 + u * (w - 6)) / 1100, 1 - (y + 3 + v * 46) / 340);
-    }
+    for (const shape of keyShapes.values()) shape.dispose();
+    keyShapes.clear();
+
+    const caps = new THREE.BufferGeometry();
+    caps.setAttribute('position', new THREE.Float32BufferAttribute(keyVertices, 3));
+    caps.setAttribute('normal', new THREE.Float32BufferAttribute(keyNormals, 3));
+    caps.setAttribute('uv', new THREE.Float32BufferAttribute(keyUV, 2));
+    keyLight = new THREE.BufferAttribute(
+      new Uint8Array(keyVertices.length).fill(255),
+      3,
+      true
+    ).setUsage(THREE.DynamicDrawUsage);
+    caps.setAttribute('color', keyLight);
+
+    const keys = new THREE.Mesh(
+      caps,
+      new THREE.MeshStandardMaterial({
+        color: 0xe7eaed,
+        map: keyTexture,
+        roughness: 0.56,
+        vertexColors: true
+      })
+    );
+    keys.material.onBeforeCompile = detailMap;
+    keys.position.set(monitorX, KEYBOARD.capY, KEYBOARD.z);
+    keys.castShadow = true;
+    scene.add(keys);
+
+    positions = caps.attributes.position.setUsage(THREE.DynamicDrawUsage);
   }
-  for (const shape of keyShapes.values()) shape.dispose();
-  keyShapes.clear();
-
-  const caps = new THREE.BufferGeometry();
-  caps.setAttribute('position', new THREE.Float32BufferAttribute(keyVertices, 3));
-  caps.setAttribute('normal', new THREE.Float32BufferAttribute(keyNormals, 3));
-  caps.setAttribute('uv', new THREE.Float32BufferAttribute(keyUV, 2));
-  const keyLight = new THREE.BufferAttribute(
-    new Uint8Array(keyVertices.length).fill(255),
-    3,
-    true
-  ).setUsage(THREE.DynamicDrawUsage);
-  caps.setAttribute('color', keyLight);
-
-  const keys = new THREE.Mesh(
-    caps,
-    new THREE.MeshStandardMaterial({
-      color: 0xe7eaed,
-      map: keyTexture,
-      roughness: 0.56,
-      vertexColors: true
-    })
-  );
-  keys.material.onBeforeCompile = detailMap;
-  keys.position.set(monitorX, 0.056, 0.86);
-  keys.castShadow = true;
-  scene.add(keys);
-
-  const positions = caps.attributes.position.setUsage(THREE.DynamicDrawUsage);
 
   function pressKey(e, canRespond) {
     if (!canRespond || e.repeat || e.isComposing) return;
@@ -199,5 +199,5 @@ export function createKeyboardSystem({
     return moving;
   }
 
-  return { keys, keyMap, activeKeys, pressKey, releaseKey, releaseKeys, moveKeys };
+  return { activeKeys, pressKey, releaseKey, releaseKeys, moveKeys };
 }

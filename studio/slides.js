@@ -1,6 +1,6 @@
 // Fullscreen six-slide portfolio presentation canvas renderer.
 
-import { drawAccent, drawText, fitImage, SCREEN } from './config.js?v=81';
+import { drawAccent, drawText, fitImage, SCREEN } from './config.js?v=82';
 
 export function renderPresentationSlide({
   canvas,
@@ -90,7 +90,7 @@ export function renderPresentationSlide({
     drawText(
       g,
       tr(
-        'Menu Zatiaras Juice, outlet Samarinda, 50 x 34 cm',
+        'Menu Zatiaras Juice, outlet Samarinda, 50 × 34 cm',
         'Zatiaras Juice menu, Samarinda store, 50 × 34 cm'
       ),
       leftMargin - 40,
@@ -117,7 +117,7 @@ export function renderPresentationSlide({
     drawText(
       g,
       tr(
-        'Spanduk Corner 300 x 80 cm, banner jus alpukat 250 x 150 cm',
+        'Spanduk Corner 300 × 80 cm, banner jus alpukat 250 × 150 cm',
         'Corner sign 300 × 80 cm, avocado banner 250 × 150 cm'
       ),
       leftMargin - 40,

@@ -1,13 +1,13 @@
 // Camera stage poses and screen-space projection for DOM controls and the embedded monitor.
 
-import { CARD, SCREEN } from './config.js?v=81';
+import { CAMERA, CARD, MONITOR, SCREEN } from './config.js?v=82';
 
 export function computeStagePose(THREE, viewport, stageIndex) {
-  const w = viewport.width;
-  const h = viewport.height;
+  const w = viewport.width > 0 ? viewport.width : 1;
+  const h = viewport.height > 0 ? viewport.height : 1;
   const portrait = w < h;
   const aspect = w / h;
-  const halfTan = Math.tan(THREE.MathUtils.degToRad(30) / 2);
+  const halfTan = Math.tan(THREE.MathUtils.degToRad(CAMERA.fov) / 2);
   const fitDistance = (nw, nh) => Math.max(nh / 2 / halfTan, nw / 2 / (halfTan * aspect)) * 1.06;
 
   if (stageIndex === 0) {
@@ -78,6 +78,7 @@ export function createControlProjector({
   return function projectControls(zooming, stage) {
     const w = viewport.width;
     const h = viewport.height;
+    if (w <= 0 || h <= 0) return;
     cam.updateMatrixWorld();
 
     projected.copy(lampHome).applyMatrix4(cam.matrixWorldInverse);
@@ -149,7 +150,7 @@ export function createControlProjector({
     } else {
       // Map the iframe's local CSS pixels through the same camera as the glass.
       panelMatrix
-        .makeScale(1.92 / SW, -1.12 / SH, 1)
+        .makeScale(MONITOR.displayWidth / SW, -MONITOR.displayHeight / SH, 1)
         .setPosition(monitorX - 0.96, monitorY + 0.56, z);
       toPixels.makeScale(w / 2, -h / 2, 1).setPosition(w / 2, h / 2, 0);
       panelMatrix
@@ -178,16 +179,16 @@ export function createControlProjector({
     let cardRight = 0;
     let cardTop = SH;
     function onPanel(v) {
-      const t = (eye.z - z) / (eye.z - v.z);
+      const t = (eye.z - z) / Math.max(1e-4, eye.z - v.z);
       projected.set(
-        ((eye.x + (v.x - eye.x) * t - monitorX + 0.96) * SW) / 1.92,
-        ((monitorY + 0.56 - eye.y - (v.y - eye.y) * t) * SH) / 1.12,
+        ((eye.x + (v.x - eye.x) * t - monitorX + 0.96) * SW) / MONITOR.displayWidth,
+        ((monitorY + 0.56 - eye.y - (v.y - eye.y) * t) * SH) / MONITOR.displayHeight,
         0
       );
     }
     for (const point of strapPoints) {
       onPanel(point);
-      edge = Math.max(edge, projected.x + (strapHalfWidth * SW) / 1.92 + 6);
+      edge = Math.max(edge, projected.x + (strapHalfWidth * SW) / MONITOR.displayWidth + 6);
     }
     for (const side of [-1, 1]) {
       for (const depth of [0, CH]) {

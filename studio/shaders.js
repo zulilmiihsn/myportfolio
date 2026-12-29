@@ -1,3 +1,9 @@
+import { MONITOR } from './config.js?v=82';
+
+function replaceOrThrow(src, find, replacement, label = find) {
+  if (!src.includes(find)) throw new Error('Missing Three.js shader patch: ' + label);
+  return src.replace(find, replacement);
+}
 // Shared Three.js shader hooks and custom ShaderMaterial / PhongMaterial factories.
 
 export function createDetailMap(THREE, bias = 0.64) {
@@ -5,13 +11,14 @@ export function createDetailMap(THREE, bias = 0.64) {
   // (0.64 for sharp printed art, 1.0 for woven strap stitching) on one shared program.
   return function detailMap(shader) {
     shader.uniforms.uDetailBias = { value: bias };
-    const map = THREE.ShaderChunk.map_fragment.replace(
+    const map = replaceOrThrow(
+      THREE.ShaderChunk.map_fragment,
       'texture2D( map, vMapUv )',
       'textureGrad(map, vMapUv, dFdx(vMapUv)*uDetailBias, dFdy(vMapUv)*uDetailBias)'
     );
     shader.fragmentShader =
       'uniform float uDetailBias;\n' +
-      shader.fragmentShader.replace('#include <map_fragment>', map);
+      replaceOrThrow(shader.fragmentShader, '#include <map_fragment>', map);
   };
 }
 
@@ -19,7 +26,8 @@ export function createPrintedMap(THREE, bias = 0.64) {
   const detail = createDetailMap(THREE, bias);
   return function printedMap(shader) {
     detail(shader);
-    shader.fragmentShader = shader.fragmentShader.replace(
+    shader.fragmentShader = replaceOrThrow(
+      shader.fragmentShader,
       'diffuseColor *= sampledDiffuseColor;',
       'diffuseColor *= sRGBTransferEOTF(sampledDiffuseColor);'
     );
@@ -84,7 +92,8 @@ export function createDeskMaterial(THREE, deskEnv) {
     shader.uniforms.uDeskEnv = deskEnv;
     shader.fragmentShader =
       'uniform float uDeskEnv;\n' +
-      shader.fragmentShader.replace(
+      replaceOrThrow(
+        shader.fragmentShader,
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
       {
@@ -141,9 +150,9 @@ export function createScreenMaterial(THREE, initialSlide) {
         vec3 base=ink+clamp(.26*(ink-average),-limit,limit);
         // Integrate the display boundary over each pixel. A narrow inset leaves
         // the outermost geometry entirely in the dark bezel even during motion.
-        vec2 distanceToEdge=min(coords,1.-coords)*vec2(1.92,1.12);
-        vec2 footprint=fwidth(coords)*vec2(1.92,1.12);
-        vec2 coverage=clamp((distanceToEdge-.0025)/footprint+.5,0.,1.);
+        vec2 distanceToEdge=min(coords,1.-coords)*vec2(${MONITOR.displayWidth},${MONITOR.displayHeight});
+        vec2 footprint=fwidth(coords)*vec2(${MONITOR.displayWidth},${MONITOR.displayHeight});
+        vec2 coverage=clamp((distanceToEdge-.0025)/max(footprint, vec2(1e-5))+.5,0.,1.);
         // Keep reflections on the glass without washing out dark letter strokes.
         float reflection=glint+light*mix(.024,.064,daylight);
         reflection*=.32+.68*smoothstep(.015,.14,dot(base,vec3(.21,.72,.07)));

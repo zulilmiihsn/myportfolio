@@ -1,6 +1,6 @@
 // Nametag front and back artwork painting and QR code preparation.
 
-import { CARD, drawAccent, drawText, roundedRect } from './config.js?v=81';
+import { CARD, drawAccent, drawText, roundedRect } from './config.js?v=82';
 
 export function prepareLinkedInQR(qr, href) {
   if (!qr) return null;

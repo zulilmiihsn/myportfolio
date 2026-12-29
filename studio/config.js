@@ -1,3 +1,17 @@
+export const MONITOR = {
+  x: 0.16,
+  y: 1.06,
+  width: 2,
+  height: 1.22,
+  depth: 0.07,
+  displayWidth: 1.92,
+  displayHeight: 1.12
+};
+export const CAMERA = { fov: 30, near: 0.34, far: 36 };
+export const KEYBOARD = { width: 1.5, height: 0.068, depth: 0.5, z: 0.86, capY: 0.056 };
+export const FINDER_RECT = [300, 147, 1064, 545];
+export const ASSET_VERSIONS = { model: 4, room: 65, deskParts: 20 };
+
 // Shared constants, theme palettes, layout geometry metrics, and 2D canvas helpers.
 
 export const FONT_FAMILY = '"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif';
@@ -55,7 +69,7 @@ export function createBackRegions([mail, linkedIn, github]) {
 
 export const SCREEN = {
   width: 1600,
-  height: Math.round((1600 * 1.12) / 1.92),
+  height: Math.round((1600 * MONITOR.displayHeight) / MONITOR.displayWidth),
   slideCount: 6
 };
 
@@ -77,6 +91,10 @@ export const SPECIAL_KEYS = {
 
 export function roundedRect(g, x, y, w, h, r) {
   g.beginPath();
+  if (g.roundRect) {
+    g.roundRect(x, y, w, h, r);
+    return;
+  }
   g.moveTo(x + r, y);
   g.arcTo(x + w, y, x + w, y + h, r);
   g.arcTo(x + w, y + h, x, y + h, r);

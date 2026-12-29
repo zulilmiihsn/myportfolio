@@ -1,3 +1,17 @@
+import { MONITOR, roundedRect } from './studio/config.js?v=81';
+
+const ATLAS_RECTS = {
+  globe: [0, 0, 510, 630],
+  pendant: [520, 0, 550, 400],
+  keyboard: [99, 692, 1830, 57],
+  mouse: [1100, 0, 432, 448],
+  clasp: [1540, 0, 450, 450]
+};
+function context2d(canvas, options) {
+  const context = canvas.getContext('2d', options);
+  if (!context) throw new Error('Desk canvas unavailable');
+  return context;
+}
 // Canvas fallback for browsers without a usable WebGL context. The camera, mesh
 // transforms, picking and strap simulation are shared with the WebGL renderer.
 export function createDeskPainter({
@@ -6,6 +20,7 @@ export function createDeskPainter({
   V,
   artwork,
   screen,
+  display,
   wallpaper,
   mount,
   earth,
@@ -39,6 +54,8 @@ export function createDeskPainter({
   satinLight,
   options
 }) {
+  let lastSwing, lastX, lastZ, lastPitch, hadKeys;
+  let minX, minY, maxX, maxY;
   const [day, night] = artwork;
   const base = cv.getContext('2d', { alpha: false });
   let g = base,
@@ -52,7 +69,7 @@ export function createDeskPainter({
   glass.className = 'monitor-detail';
   glass.setAttribute('aria-hidden', 'true');
   glass.hidden = true;
-  cv.after(glass);
+
   const panel = glass.getContext('2d');
   if (!panel) throw new Error('Monitor canvas unavailable');
   let panelDirty = true,
@@ -63,7 +80,7 @@ export function createDeskPainter({
   // Only diffuse light lives in this smaller buffer. Keep printed artwork,
   // silhouettes and contact shadows at the display's full resolution.
   const room = document.createElement('canvas');
-  const bg = room.getContext('2d', { alpha: false });
+  const bg = context2d(room, { alpha: false });
   const closeup = document.createElement('canvas');
   const closeupContext = closeup.getContext('2d', { alpha: false });
   let closeupReady = false;
@@ -110,7 +127,7 @@ export function createDeskPainter({
     if (!chain) return;
     for (let i = 1; i < chain.length; i++) {
       const layer = chain[i],
-        target = layer.getContext('2d');
+        target = context2d(layer);
       target.clearRect(0, 0, layer.width, layer.height);
       target.drawImage(chain[i - 1], 0, 0, layer.width, layer.height);
     }
@@ -129,7 +146,7 @@ export function createDeskPainter({
       const layer = document.createElement('canvas');
       layer.width = Math.ceil(input.width / 2);
       layer.height = Math.ceil(input.height / 2);
-      layer.getContext('2d').drawImage(input, 0, 0, layer.width, layer.height);
+      context2d(layer).drawImage(input, 0, 0, layer.width, layer.height);
       chain.push(layer);
     }
     return chain[level];
@@ -180,7 +197,7 @@ export function createDeskPainter({
   scaled(day, 256);
   scaled(night, 256);
   const globe = document.createElement('canvas');
-  const globeCtx = globe.getContext('2d');
+  const globeCtx = context2d(globe);
   const latitudes = new Float64Array(512),
     widths = new Float64Array(512);
   let previousYaw, previousTilt, globeLight;
@@ -437,7 +454,8 @@ export function createDeskPainter({
       lampY,
       daylight,
       wallMix.value,
-      options.sky
+      options.sky?.warm,
+      options.sky?.brightness
     ];
     if (light.every((value, i) => value === previousLight[i])) return;
     previousLight = light;
@@ -517,7 +535,119 @@ export function createDeskPainter({
       bg.globalAlpha = 1;
     }
   }
+  const lip = g.createLinearGradient(0, -0.013, 0, 0.013);
+  lip.addColorStop(0, '#a5a6ac');
+  lip.addColorStop(0.24, '#78797f');
+  lip.addColorStop(1, '#353638');
+  const metal = g.createLinearGradient(-0.38, -0.23, 0.42, 0.1);
+  for (const [u, c] of [
+    [0, '#525356'],
+    [0.35, '#808186'],
+    [0.47, '#646568'],
+    [0.64, '#8b8c90'],
+    [1, '#68696b']
+  ])
+    metal.addColorStop(u, c);
+  const alloy = g.createLinearGradient(-0.085, 0, 0.085, 0.012);
+  for (const [u, c] of [
+    [0, '#3f4248'],
+    [0.1, '#636569'],
+    [0.55, '#737578'],
+    [0.88, '#505255'],
+    [1, '#424448']
+  ])
+    alloy.addColorStop(u, c);
+  function part(daylight, [x, y, w, h], width, height, row = 0) {
+    // Preserve at least one source pixel per destination pixel for thin metal rims.
+    function draw(sheet) {
+      const layer = scaled(sheet, (projectedWidth * sheet.width) / w);
+      const ratio = layer.width / sheet.width;
+      g.drawImage(
+        layer,
+        x * ratio,
+        (y + row * 50) * ratio,
+        w * ratio,
+        h * ratio,
+        -width / 2,
+        -height / 2,
+        width,
+        height
+      );
+    }
+    if (daylight < 0.01) draw(night);
+    else if (daylight > 0.99) draw(day);
+    else {
+      draw(night);
+      g.globalAlpha = daylight;
+      draw(day);
+      g.globalAlpha = 1;
+    }
+  }
+  function damage(x, y, width, height) {
+    g.rect(x, y, width, height);
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x + width);
+    maxY = Math.max(maxY, y + height);
+  }
+  function region(x, y, z, width, height, toTop = false) {
+    const [cx, cy] = project(x, y, z);
+    const scale = (cv.height * display.projectionScale) / (2 * (cam.position.z - z));
+    const top = toTop ? 0 : Math.floor(cy - height * scale);
+    damage(
+      Math.floor(cx - (width * scale) / 2),
+      top,
+      Math.ceil(width * scale) + 2,
+      Math.ceil(cy + height * scale) - top
+    );
+  }
+  function visibleBox(x, y, z, halfWidth, halfHeight, halfDepth) {
+    let left = Infinity,
+      top = Infinity,
+      right = -Infinity,
+      bottom = -Infinity;
+    for (const dx of [-halfWidth, halfWidth])
+      for (const dy of [-halfHeight, halfHeight])
+        for (const dz of [-halfDepth, halfDepth]) {
+          const [px, py] = project(x + dx, y + dy, z + dz);
+          // Objects crossing the near plane are handed back to Canvas.
+          if (p.z < -1 || !Number.isFinite(px + py)) return true;
+          left = Math.min(left, px);
+          right = Math.max(right, px);
+          top = Math.min(top, py);
+          bottom = Math.max(bottom, py);
+        }
+    return right >= minX - 2 && left <= maxX + 2 && bottom >= minY - 2 && top <= maxY + 2;
+  }
+  function paintScreen() {
+    plane(0, 0, 0, MONITOR.displayWidth, MONITOR.displayHeight, screen);
+    g.fillStyle = '#252629';
+    g.beginPath();
+    roundedRect(g, -1, -0.61, 2, 1.22, 0.015);
+    g.rect(-0.965, -0.565, 1.93, 1.13);
+    g.fill('evenodd');
+    g.fillStyle = '#ffffff47';
+    g.fillRect(-0.987, -0.606, 1.974, 0.004);
+    g.strokeStyle = '#141518';
+    g.lineWidth = 0.016;
+    g.strokeRect(-0.966, -0.566, 1.932, 1.132);
+    g.fillStyle = '#c6c6bf';
+    g.fillRect(0.885, 0.587, 0.021, 0.003);
+    g.drawImage(scaled(display.image, projectedWidth * 1.06), -0.96, -0.56, 1.92, 1.12);
+  }
+  function paintBadge(daylight, smoothEdge) {
+    paintStrap(smoothEdge);
+    const face = project(0, 0, 0, front),
+      right = project(0.1, 0, 0, front);
+    const flipped = right[0] < face[0];
+    plane(0, 0, 0, CW, CH, flipped ? back : front);
+    // The printed artwork already includes the laminate and rim.
+    g.drawImage(scaled(flipped ? bc : fc, Math.max(projectedWidth, 48)), -CW / 2, -CH / 2, CW, CH);
+    plane(0, -0.025, 0.012, 0.09, 0.09, cardG);
+    part(daylight, ATLAS_RECTS.clasp, 0.09, 0.09);
+  }
   function paint(daylight, full, cardMoved, stationary, now) {
+    if (fullWidth <= 0 || fullHeight <= 0) return;
     motionSize(now, full);
     const w = full ? fullWidth : quickWidth,
       h = full ? fullHeight : quickHeight;
@@ -536,32 +666,6 @@ export function createDeskPainter({
     g.resetTransform();
     // Resizing the drawing buffer resets all Canvas 2D sampling settings.
     g.imageSmoothingQuality = 'low';
-    function part(x, y, w, h, width, height) {
-      // Preserve at least one source pixel per destination pixel for thin metal rims.
-      function draw(sheet) {
-        const layer = scaled(sheet, (projectedWidth * sheet.width) / w);
-        const ratio = layer.width / sheet.width;
-        g.drawImage(
-          layer,
-          x * ratio,
-          y * ratio,
-          w * ratio,
-          h * ratio,
-          -width / 2,
-          -height / 2,
-          width,
-          height
-        );
-      }
-      if (daylight < 0.01) draw(night);
-      else if (daylight > 0.99) draw(day);
-      else {
-        draw(night);
-        g.globalAlpha = daylight;
-        draw(day);
-        g.globalAlpha = 1;
-      }
-    }
     // The same projection drives picking and drawing. Keep both old and new
     // bounds so an animated object never leaves pixels behind.
     const detail = stationary && wallpaper.value === 0 && !cardMoved;
@@ -569,20 +673,23 @@ export function createDeskPainter({
       glass.hidden = !detail;
       panelDirty = changed = true;
     }
-    const all = !full || changed || lastLight !== daylight || lastZCamera !== cam.position.z;
+    const all =
+      !full || changed || !previousCard || lastLight !== daylight || lastZCamera !== cam.position.z;
     const plate = legend.material.map.image;
     const card = full && !detail && (all || cardMoved) ? cardBounds() : previousCard;
-    let minX = w,
-      minY = h,
-      maxX = 0,
-      maxY = 0;
+    minX = w;
+    minY = h;
+    maxX = 0;
+    maxY = 0;
     if (!all) {
       g.save();
       g.beginPath();
       if (cardMoved) {
-        const left = Math.min(previousCard.left, card.left);
-        damage(left, 0, Math.max(previousCard.right, card.right) - left, h);
-        if (previousCard.shadow) damage(...previousCard.shadow);
+        if (previousCard) {
+          const left = Math.min(previousCard.left, card.left);
+          damage(left, 0, Math.max(previousCard.right, card.right) - left, h);
+          if (previousCard.shadow) damage(...previousCard.shadow);
+        }
         if (card.shadow) damage(...card.shadow);
       }
       if (
@@ -630,7 +737,7 @@ export function createDeskPainter({
         height = Math.min(h, maxY) - y;
       if (width > 0 && height > 0) {
         g.drawImage(closeup, x, y, width, height, x, y, width, height);
-        paintBadge();
+        paintBadge(daylight, stationary && !cardMoved);
       }
       g.resetTransform();
       if (!all) g.restore();
@@ -638,217 +745,203 @@ export function createDeskPainter({
     }
     if (all) backdrop(daylight);
     const saveCloseup = canCache && all && !cardMoved;
-    if (saveCloseup) {
-      if (closeup.width !== w || closeup.height !== h) {
-        closeup.width = w;
-        closeup.height = h;
+    try {
+      if (saveCloseup) {
+        if (closeup.width !== w || closeup.height !== h) {
+          closeup.width = w;
+          closeup.height = h;
+        }
+        g = closeupContext;
+        g.resetTransform();
       }
-      g = closeupContext;
-      g.resetTransform();
-    }
-    g.drawImage(room, 0, 0, cv.width, cv.height);
-    if (cardShadow.visible) {
-      const { position, scale, material } = cardShadow;
-      plane(position.x, position.y, position.z, scale.x, scale.y, null, true);
-      g.globalAlpha = material.opacity;
-      g.drawImage(penumbra, -scale.x / 2, -scale.y / 2, scale.x, scale.y);
+      g.drawImage(room, 0, 0, cv.width, cv.height);
+      if (cardShadow.visible) {
+        const { position, scale, material } = cardShadow;
+        plane(position.x, position.y, position.z, scale.x, scale.y, null, true);
+        g.globalAlpha = material.opacity;
+        g.drawImage(penumbra, -scale.x / 2, -scale.y / 2, scale.x, scale.y);
+        g.globalAlpha = 1;
+      }
+      if (satinLight.visible) {
+        plane(satinLight.position.x, 0.001, 0.72, 2.12, 1.35, null, true);
+        g.globalAlpha = satinLight.material.opacity;
+        g.drawImage(satinLight.material.map.image, -1.06, -0.675, 2.12, 1.35);
+        g.globalAlpha = 1;
+      }
+      // Project each contact separately to avoid drift across the large foreshortened desk.
+      for (const [x, z, w, h, opacity] of [
+        [0.38, -0.12, 2.95, 1.22, 0.42],
+        [0.19, -0.05, 1.32, 0.74, 0.43],
+        [-1.08, -0.33, 0.55, 0.38, 0.46],
+        [-1.14, -0.29, 0.27, 0.27, 0.86],
+        [0.18, 0.85, 1.94, 0.81, 0.46]
+      ]) {
+        plane(x, 0.001, z, w, h, null, true);
+        g.globalAlpha = opacity;
+        g.drawImage(penumbra, -w / 2, -h / 2, w, h);
+      }
       g.globalAlpha = 1;
-    }
-    if (satinLight.visible) {
-      plane(satinLight.position.x, 0.001, 0.72, 2.12, 1.35, null, true);
-      g.globalAlpha = satinLight.material.opacity;
-      g.drawImage(satinLight.material.map.image, -1.06, -0.675, 2.12, 1.35);
-      g.globalAlpha = 1;
-    }
-    // Project each contact separately to avoid drift across the large foreshortened desk.
-    for (const [x, z, w, h, opacity] of [
-      [0.38, -0.12, 2.95, 1.22, 0.42],
-      [0.19, -0.05, 1.32, 0.74, 0.43],
-      [-1.08, -0.33, 0.55, 0.38, 0.46],
-      [-1.14, -0.29, 0.27, 0.27, 0.86],
-      [0.18, 0.85, 1.94, 0.81, 0.46]
-    ]) {
-      plane(x, 0.001, z, w, h, null, true);
-      g.globalAlpha = opacity;
-      g.drawImage(penumbra, -w / 2, -h / 2, w, h);
-    }
-    g.globalAlpha = 1;
-    if (visibleBox(mount.position.x, 0.22, mount.position.z, 0.19, 0.24, 0.17)) {
-      plane(0, 0.2, 0, 0.34, 0.42, mount);
-      part(0, 0, 510, 630, 0.34, 0.42);
-      const rim = g.getTransform().transformPoint({ x: 0, y: -0.043 });
-      // Each mark follows its own tangent of the round base.
-      const plateRadius = 0.0983,
-        labelWidth = 0.056,
-        labelHeight = 0.024,
-        labelTop = 0.0475;
-      for (let i = 0; i < 2; i++) {
-        const angle = (i - 0.5) * 0.65;
-        const point = (u, y) =>
-          project(
-            plateRadius * Math.sin(angle) + u * Math.cos(angle),
-            y,
-            plateRadius * Math.cos(angle) - u * Math.sin(angle),
-            mount
+      if (visibleBox(mount.position.x, 0.22, mount.position.z, 0.19, 0.24, 0.17)) {
+        plane(0, 0.2, 0, 0.34, 0.42, mount);
+        part(daylight, ATLAS_RECTS.globe, 0.34, 0.42);
+        const rim = g.getTransform().transformPoint({ x: 0, y: -0.043 });
+        // Each mark follows its own tangent of the round base.
+        const plateRadius = 0.0983,
+          labelWidth = 0.056,
+          labelHeight = 0.024,
+          labelTop = 0.0475;
+        for (let i = 0; i < 2; i++) {
+          const angle = (i - 0.5) * 0.65;
+          const point = (u, y) =>
+            project(
+              plateRadius * Math.sin(angle) + u * Math.cos(angle),
+              y,
+              plateRadius * Math.cos(angle) - u * Math.sin(angle),
+              mount
+            );
+          const left = point(-labelWidth / 2, labelTop),
+            right = point(labelWidth / 2, labelTop);
+          place(
+            left,
+            right,
+            point(-labelWidth / 2, labelTop - labelHeight),
+            labelWidth,
+            labelHeight
           );
-        const left = point(-labelWidth / 2, labelTop),
-          right = point(labelWidth / 2, labelTop);
-        place(left, right, point(-labelWidth / 2, labelTop - labelHeight), labelWidth, labelHeight);
-        const image = scaled(plate, 2 * Math.hypot(right[0] - left[0], right[1] - left[1]));
-        g.drawImage(
-          image,
-          (i * image.width) / 2,
-          0,
-          image.width / 2,
-          image.height,
-          0,
-          0,
-          labelWidth,
-          labelHeight
-        );
+          const image = scaled(plate, 2 * Math.hypot(right[0] - left[0], right[1] - left[1]));
+          g.drawImage(
+            image,
+            (i * image.width) / 2,
+            0,
+            image.width / 2,
+            image.height,
+            0,
+            0,
+            labelWidth,
+            labelHeight
+          );
+        }
+        const ball = project(0, 0.244, 0, mount),
+          edge = project(0, 0.123, 0, mount);
+        const r = Math.hypot(edge[0] - ball[0], edge[1] - ball[1]);
+        if (ball[0] + r > 0) {
+          paintGlobe(r * 2);
+          g.setTransform(1, 0, 0, 1, rim.x, rim.y);
+          g.rotate(0.31);
+          g.drawImage(scaled(globe, r * 2), -r, -r, r * 2, r * 2);
+          g.fillStyle = 'rgba(13,20,29,' + 0.22 * (1 - daylight) + ')';
+          g.beginPath();
+          g.arc(0, 0, r, 0, Math.PI * 2);
+          g.fill();
+        }
       }
-      const ball = project(0, 0.244, 0, mount),
-        edge = project(0, 0.123, 0, mount);
-      const r = Math.hypot(edge[0] - ball[0], edge[1] - ball[1]);
-      if (ball[0] + r > 0) {
-        paintGlobe(r * 2);
-        g.setTransform(1, 0, 0, 1, rim.x, rim.y);
-        g.rotate(0.31);
-        g.drawImage(scaled(globe, r * 2), -r, -r, r * 2, r * 2);
-        g.fillStyle = 'rgba(13,20,29,' + 0.22 * (1 - daylight) + ')';
-        g.beginPath();
-        g.arc(0, 0, r, 0, Math.PI * 2);
-        g.fill();
+      if (
+        visibleBox(
+          pendant.position.x,
+          pendant.position.y + 0.9,
+          pendant.position.z,
+          lampDiameter * 0.65,
+          1.12,
+          lampDiameter * 0.65
+        )
+      ) {
+        plane(0, 0, 0, 1, 1, pendant);
+        g.fillStyle = '#25262a';
+        g.fillRect(-0.014, -50, 0.028, 49.79);
+        g.fillStyle = '#343438';
+        g.fillRect(-0.012, -0.27, 0.024, 0.12);
+        // Source artwork includes the clear margin around the shade.
+        part(daylight, ATLAS_RECTS.pendant, 0.44 / 0.45, 0.32 / 0.45);
       }
-    }
-    if (
-      visibleBox(
-        pendant.position.x,
-        pendant.position.y + 0.9,
-        pendant.position.z,
-        lampDiameter * 0.65,
-        1.12,
-        lampDiameter * 0.65
-      )
-    ) {
-      plane(0, 0, 0, 1, 1, pendant);
-      g.fillStyle = '#25262a';
-      g.fillRect(-0.014, -50, 0.028, 49.79);
-      g.fillStyle = '#343438';
-      g.fillRect(-0.012, -0.27, 0.024, 0.12);
-      // Source artwork includes the clear margin around the shade.
-      part(520, 0, 550, 400, 0.44 / 0.45, 0.32 / 0.45);
-    }
-    // Project the aluminum foot and upright separately from the moving display.
-    plane(0.16, 0.001, -0.05, 1.06, 0.65, null, true);
-    g.globalAlpha = 0.55;
-    g.drawImage(footprint, -0.53, -0.325, 1.06, 0.65);
-    g.globalAlpha = 1;
-    plane(0.16, 0.017, 0.18, 0.8, 0.027);
-    const lip = g.createLinearGradient(0, -0.013, 0, 0.013);
-    lip.addColorStop(0, '#a5a6ac');
-    lip.addColorStop(0.24, '#78797f');
-    lip.addColorStop(1, '#353638');
-    g.fillStyle = lip;
-    g.beginPath();
-    g.roundRect(-0.4, -0.0135, 0.8, 0.027, 0.01);
-    g.fill();
-    outline(0.16, 0.031, -0.05, 0.8, 0.46);
-    const metal = g.createLinearGradient(-0.38, -0.23, 0.42, 0.1);
-    for (const [u, c] of [
-      [0, '#525356'],
-      [0.35, '#808186'],
-      [0.47, '#646568'],
-      [0.64, '#8b8c90'],
-      [1, '#68696b']
-    ])
-      metal.addColorStop(u, c);
-    g.fillStyle = metal;
-    g.fill();
-    g.fillStyle = 'rgba(24,24,26,' + 0.31 * (1 - daylight) + ')';
-    g.fill();
-    plane(0.16, 0.031, 0.18, 0.8, 0.004);
-    g.fillStyle = '#e3e5ebaa';
-    g.fillRect(-0.385, -0.002, 0.77, 0.004);
-    plane(0.16, 0.032, -0.08, 0.44, 0.26, null, true);
-    g.drawImage(penumbra, -0.22, -0.18, 0.44, 0.26);
-    plane(0.16, 0.27, -0.08, 0.17, 0.48);
-    const alloy = g.createLinearGradient(-0.085, 0, 0.085, 0.012);
-    for (const [u, c] of [
-      [0, '#3f4248'],
-      [0.1, '#636569'],
-      [0.55, '#737578'],
-      [0.88, '#505255'],
-      [1, '#424448']
-    ])
-      alloy.addColorStop(u, c);
-    g.fillStyle = alloy;
-    g.fillRect(-0.085, -0.24, 0.17, 0.47);
-    g.fillStyle = 'rgba(24,24,26,' + 0.29 * (1 - daylight) + ')';
-    g.fillRect(-0.085, -0.24, 0.17, 0.47);
-    g.fillStyle = '#242428';
-    g.beginPath();
-    g.roundRect(-0.101, 0.22, 0.202, 0.022, 0.007);
-    g.fill();
-    if (!detail) paintScreen();
-    if (visibleBox(0.16, 0.035, 0.86, 1.04, 0.05, 0.43)) {
-      plane(0.16, 0.001, 0.86, 1.96, 0.72, null, true);
-      g.globalAlpha = 0.58;
-      g.drawImage(footprint, -0.98, -0.36, 1.96, 0.72);
+      // Project the aluminum foot and upright separately from the moving display.
+      plane(0.16, 0.001, -0.05, 1.06, 0.65, null, true);
+      g.globalAlpha = 0.55;
+      g.drawImage(footprint, -0.53, -0.325, 1.06, 0.65);
       g.globalAlpha = 1;
-      plane(0.16, 0.021, 1.11, 1.497, 0.038);
+      plane(0.16, 0.017, 0.18, 0.8, 0.027);
       g.fillStyle = lip;
       g.beginPath();
-      g.roundRect(-0.7485, -0.019, 1.497, 0.038, 0.012);
+      roundedRect(g, -0.4, -0.0135, 0.8, 0.027, 0.01);
       g.fill();
-      outline(0.16, 0.035, 0.86, 1.5, 0.5);
+      outline(0.16, 0.031, -0.05, 0.8, 0.46);
       g.fillStyle = metal;
       g.fill();
-      g.fillStyle = 'rgba(235,234,232,' + (0.12 + 0.36 * daylight) + ')';
+      g.fillStyle = 'rgba(24,24,26,' + 0.31 * (1 - daylight) + ')';
       g.fill();
-      plane(0.16, 0.035, 1.11, 1.48, 0.003);
-      g.fillStyle = '#ffffff88';
-      g.fillRect(-0.738, -0.002, 1.476, 0.004);
-      outline(0.16, 0.037, 0.86, 1.44, 0.464);
-      g.fillStyle = '#424447';
+      plane(0.16, 0.031, 0.18, 0.8, 0.004);
+      g.fillStyle = '#e3e5ebaa';
+      g.fillRect(-0.385, -0.002, 0.77, 0.004);
+      plane(0.16, 0.032, -0.08, 0.44, 0.26, null, true);
+      g.drawImage(penumbra, -0.22, -0.18, 0.44, 0.26);
+      plane(0.16, 0.27, -0.08, 0.17, 0.48);
+      g.fillStyle = alloy;
+      g.fillRect(-0.085, -0.24, 0.17, 0.47);
+      g.fillStyle = 'rgba(24,24,26,' + 0.29 * (1 - daylight) + ')';
+      g.fillRect(-0.085, -0.24, 0.17, 0.47);
+      g.fillStyle = '#242428';
+      g.beginPath();
+      roundedRect(g, -0.101, 0.22, 0.202, 0.022, 0.007);
       g.fill();
-      // Each keyboard row has its own foreshortening.
-      for (let row = 0; row < 5; row++) {
-        const z = 0.878 + (row - 2) * 0.085;
-        plane(0.16, 0.055, z, 1.41, 0.094, null, true);
-        part(99, 692 + row * 50, 1830, 57, 1.41, 0.094);
+      if (!detail) paintScreen();
+      if (visibleBox(0.16, 0.035, 0.86, 1.04, 0.05, 0.43)) {
+        plane(0.16, 0.001, 0.86, 1.96, 0.72, null, true);
+        g.globalAlpha = 0.58;
+        g.drawImage(footprint, -0.98, -0.36, 1.96, 0.72);
+        g.globalAlpha = 1;
+        plane(0.16, 0.021, 1.11, 1.497, 0.038);
+        g.fillStyle = lip;
+        g.beginPath();
+        roundedRect(g, -0.7485, -0.019, 1.497, 0.038, 0.012);
+        g.fill();
+        outline(0.16, 0.035, 0.86, 1.5, 0.5);
+        g.fillStyle = metal;
+        g.fill();
+        g.fillStyle = 'rgba(235,234,232,' + (0.12 + 0.36 * daylight) + ')';
+        g.fill();
+        plane(0.16, 0.035, 1.11, 1.48, 0.003);
+        g.fillStyle = '#ffffff88';
+        g.fillRect(-0.738, -0.002, 1.476, 0.004);
+        outline(0.16, 0.037, 0.86, 1.44, 0.464);
+        g.fillStyle = '#424447';
+        g.fill();
+        // Each keyboard row has its own foreshortening.
+        for (let row = 0; row < 5; row++) {
+          const z = 0.878 + (row - 2) * 0.085;
+          plane(0.16, 0.055, z, 1.41, 0.094, null, true);
+          part(daylight, ATLAS_RECTS.keyboard, 1.41, 0.094, row);
+        }
+        plane(0.16, 0.045, 0.86, 1.44, 0.46, null, true);
+        for (const key of activeKeys) {
+          g.fillStyle = 'rgba(30,32,38,' + key.depth * 21 + ')';
+          g.fillRect(
+            (key.x * 1.44) / 1100 - 0.72,
+            (key.y * 0.46) / 340 - 0.23,
+            (key.w * 1.44) / 1100,
+            0.07
+          );
+        }
       }
-      plane(0.16, 0.045, 0.86, 1.44, 0.46, null, true);
-      for (const key of activeKeys) {
-        g.fillStyle = 'rgba(30,32,38,' + key.depth * 21 + ')';
-        g.fillRect(
-          (key.x * 1.44) / 1100 - 0.72,
-          (key.y * 0.46) / 340 - 0.23,
-          (key.w * 1.44) / 1100,
-          0.07
-        );
+      if (visibleBox(mouse.position.x, 0.03, mouse.position.z, 0.23, 0.06, 0.38)) {
+        plane(0, 0, 0, 0.34, 0.66, mouse, true);
+        g.drawImage(footprint, -0.17, -0.33, 0.34, 0.66);
+        plane(0, 0.018, 0, 0.27, 0.62, mouse, true);
+        part(daylight, ATLAS_RECTS.mouse, 0.27, 0.62);
       }
-    }
-    if (visibleBox(mouse.position.x, 0.03, mouse.position.z, 0.23, 0.06, 0.38)) {
-      plane(0, 0, 0, 0.34, 0.66, mouse, true);
-      g.drawImage(footprint, -0.17, -0.33, 0.34, 0.66);
-      plane(0, 0.018, 0, 0.27, 0.62, mouse, true);
-      part(1100, 0, 432, 448, 0.27, 0.62);
+    } finally {
+      g = base;
     }
     if (saveCloseup) {
       closeupReady = true;
-      g = base;
       g.resetTransform();
       g.drawImage(closeup, 0, 0);
     }
-    if (!detail) paintBadge();
+    if (!detail) paintBadge(daylight, stationary && !cardMoved);
     else if (panelDirty || lastPanelZ !== cam.position.z) {
       // The silhouette and desktop are stationary during a light change.
       // Reuse one transparent, pixel-aligned layer for the display and badge.
       const [cx, cy] = project(0, 0, 0, screen);
       const pixels =
-        (fullHeight * cam.projectionMatrix.elements[5]) /
-        (2 * (cam.position.z - screen.position.z));
+        (fullHeight * display.projectionScale) / (2 * (cam.position.z - screen.position.z));
       panelLeft = Math.floor((cx * fullWidth) / w - 1.23 * pixels);
       panelTop = Math.floor((cy * fullHeight) / h - 0.73 * pixels);
       const pw = Math.ceil(2.31 * pixels),
@@ -859,108 +952,27 @@ export function createDeskPainter({
       }
       const x = options.viewport.width / fullWidth,
         y = options.viewport.height / fullHeight;
-      const bounds =
-        'left:' +
-        panelLeft * x +
-        'px;top:' +
-        panelTop * y +
-        'px;width:' +
-        pw * x +
-        'px;height:' +
-        ph * y +
-        'px';
-      if (glass.getAttribute('style') !== bounds) glass.setAttribute('style', bounds);
+      Object.assign(glass.style, {
+        left: panelLeft * x + 'px',
+        top: panelTop * y + 'px',
+        width: pw * x + 'px',
+        height: ph * y + 'px'
+      });
       panel.resetTransform();
       panel.clearRect(0, 0, pw, ph);
       g = panel;
       try {
         paintScreen();
-        paintBadge();
+        paintBadge(daylight, stationary && !cardMoved);
       } finally {
         g = base;
       }
       panelDirty = false;
       lastPanelZ = cam.position.z;
     }
-    function damage(x, y, width, height) {
-      g.rect(x, y, width, height);
-      minX = Math.min(minX, x);
-      minY = Math.min(minY, y);
-      maxX = Math.max(maxX, x + width);
-      maxY = Math.max(maxY, y + height);
-    }
-    function region(x, y, z, width, height, toTop = false) {
-      const [cx, cy] = project(x, y, z);
-      const scale = (h * cam.projectionMatrix.elements[5]) / (2 * (cam.position.z - z));
-      const top = toTop ? 0 : Math.floor(cy - height * scale);
-      damage(
-        Math.floor(cx - (width * scale) / 2),
-        top,
-        Math.ceil(width * scale) + 2,
-        Math.ceil(cy + height * scale) - top
-      );
-    }
-    function visibleBox(x, y, z, halfWidth, halfHeight, halfDepth) {
-      let left = Infinity,
-        top = Infinity,
-        right = -Infinity,
-        bottom = -Infinity;
-      for (const dx of [-halfWidth, halfWidth])
-        for (const dy of [-halfHeight, halfHeight])
-          for (const dz of [-halfDepth, halfDepth]) {
-            const [px, py] = project(x + dx, y + dy, z + dz);
-            // Objects crossing the near plane are handed back to Canvas.
-            if (p.z < -1 || !Number.isFinite(px + py)) return true;
-            left = Math.min(left, px);
-            right = Math.max(right, px);
-            top = Math.min(top, py);
-            bottom = Math.max(bottom, py);
-          }
-      return right >= minX - 2 && left <= maxX + 2 && bottom >= minY - 2 && top <= maxY + 2;
-    }
-    function paintScreen() {
-      plane(0, 0, 0, 1.92, 1.12, screen);
-      g.fillStyle = '#252629';
-      g.beginPath();
-      g.roundRect(-1, -0.61, 2, 1.22, 0.015);
-      g.rect(-0.965, -0.565, 1.93, 1.13);
-      g.fill('evenodd');
-      g.fillStyle = '#ffffff47';
-      g.fillRect(-0.987, -0.606, 1.974, 0.004);
-      g.strokeStyle = '#141518';
-      g.lineWidth = 0.016;
-      g.strokeRect(-0.966, -0.566, 1.932, 1.132);
-      g.fillStyle = '#c6c6bf';
-      g.fillRect(0.885, 0.587, 0.021, 0.003);
-      g.drawImage(
-        scaled(screen.material.uniforms.slide.value.image, projectedWidth * 1.06),
-        -0.96,
-        -0.56,
-        1.92,
-        1.12
-      );
-    }
-    function paintBadge() {
-      paintStrap(stationary && !cardMoved);
-      const face = project(0, 0, 0, front),
-        right = project(0.1, 0, 0, front);
-      const flipped = right[0] < face[0];
-      plane(0, 0, 0, CW, CH, flipped ? back : front);
-      // The printed artwork already includes the laminate and rim.
-      g.drawImage(
-        scaled(flipped ? bc : fc, Math.max(projectedWidth, 48)),
-        -CW / 2,
-        -CH / 2,
-        CW,
-        CH
-      );
-      plane(0, -0.025, 0.012, 0.09, 0.09, cardG);
-      part(1540, 0, 450, 450, 0.09, 0.09);
-    }
     g.resetTransform();
     if (!all) g.restore();
   }
-  let lastSwing, lastX, lastZ, lastPitch, hadKeys;
   function cardBounds() {
     let left = Infinity,
       right = -Infinity;
@@ -971,8 +983,7 @@ export function createDeskPainter({
       right = Math.max(right, x);
     }
     const padding =
-      (cv.height * cam.projectionMatrix.elements[5]) /
-      (2 * (cam.position.z - cardG.position.z - 0.14));
+      (cv.height * display.projectionScale) / (2 * (cam.position.z - cardG.position.z - 0.14));
     left -= 0.095 * padding;
     right += 0.15 * padding;
     for (const x of [-CW / 2, CW / 2])
@@ -1036,14 +1047,14 @@ export function createDeskPainter({
   paint.prepareMonitor = (source) => {
     // Bake the glass reflection into both monitor images so the fade keeps
     // the same highlight, even when the high-resolution layer is hidden.
-    const context = source.getContext('2d');
+    const context = context2d(source);
     context.drawImage(sheen, 0, 0, source.width, source.height);
     refreshLevels(source);
   };
   const sheen = document.createElement('canvas');
   sheen.width = 192;
   sheen.height = 112;
-  const ctx = sheen.getContext('2d');
+  const ctx = context2d(sheen);
   const gradient = ctx.createLinearGradient(0, sheen.height * 0.3, sheen.width, sheen.height * 0.6);
   gradient.addColorStop(0, '#0c152610');
   gradient.addColorStop(0.5, '#0c152600');
@@ -1053,5 +1064,7 @@ export function createDeskPainter({
   gradient.addColorStop(1, '#ffffff03');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, sheen.width, sheen.height);
+  cv.after(glass);
+  paint.destroy = () => glass.remove();
   return paint;
 }

@@ -1,6 +1,6 @@
 // Interactive 3D desk globe, meridian stand, and engraved ID/EN language plate.
 
-import { FONT_FAMILY } from './config.js?v=81';
+import { FONT_FAMILY } from './config.js?v=82';
 
 export function createGlobeSystem({
   THREE,
@@ -30,6 +30,7 @@ export function createGlobeSystem({
 
   const atlas = new THREE.Texture(atlasImage);
   atlas.needsUpdate = true;
+  if (typeof ImageBitmap !== 'undefined' && atlasImage instanceof ImageBitmap) atlas.flipY = false;
   atlas.colorSpace = THREE.SRGBColorSpace;
   atlas.anisotropy = aniso;
 
@@ -128,4 +129,48 @@ export function createGlobeSystem({
   mount.add(legend);
 
   return { mount, meridian, earth, legend, plates, globeRadius, rimRadius };
+}
+export function createGlobeMotion({ THREE, english, earth, requestFrame, handlers, reduce }) {
+  const longitude = () => (-(90 + (english() ? 0 : 117)) * Math.PI) / 180;
+  const latitude = () => (english() ? 0.7 : 0.07);
+  let startYaw = longitude(),
+    endYaw = startYaw,
+    startTilt = latitude(),
+    spinStart = -Infinity,
+    grabYaw = null;
+  earth.rotation.y = startYaw;
+  earth.rotation.x = startTilt;
+  function turnGlobe(direction = 0) {
+    startYaw = earth.rotation.y;
+    startTilt = earth.rotation.x;
+    const tau = 2 * Math.PI;
+    endYaw = longitude() + tau * Math.round((startYaw - longitude()) / tau);
+    if (direction * (endYaw - startYaw) < 0) endYaw += direction * tau;
+    grabYaw = null;
+    spinStart = performance.now();
+    requestFrame();
+  }
+  handlers.rotate = (e) => {
+    if (reduce) return;
+    grabYaw ??= earth.rotation.y;
+    earth.rotation.y = grabYaw + THREE.MathUtils.clamp(e.detail, -1, 1) * 1.9;
+    requestFrame();
+  };
+  handlers.reset = () => turnGlobe();
+  function animate(now) {
+    const spin =
+      reduce || grabYaw !== null ? 1 : THREE.MathUtils.smootherstep(now - spinStart, 0, 560);
+    if (grabYaw === null) {
+      earth.rotation.y = THREE.MathUtils.lerp(startYaw, endYaw, spin);
+      earth.rotation.x = THREE.MathUtils.lerp(startTilt, latitude(), spin);
+    }
+    return spin;
+  }
+  return {
+    turnGlobe,
+    animate,
+    get grabbed() {
+      return grabYaw !== null;
+    }
+  };
 }

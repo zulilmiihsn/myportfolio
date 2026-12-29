@@ -1,6 +1,6 @@
 // Soft procedural contact shadows for desk hardware, mouse footprint, and swinging badge.
 
-import { roundedRect } from './config.js?v=81';
+import { roundedRect } from './config.js?v=82';
 
 export function createDeskShadows({
   THREE,
@@ -49,7 +49,11 @@ export function createDeskShadows({
         [11, 0.3],
         [3, 0.64]
       ]) {
-        ctx.filter = `blur(${blur}px)`;
+        if ('filter' in ctx) ctx.filter = `blur(${blur}px)`;
+        else {
+          ctx.shadowColor = 'rgba(0,0,0,0.65)';
+          ctx.shadowBlur = blur * 2;
+        }
         ctx.globalAlpha = alpha;
         roundedRect(
           ctx,
@@ -88,7 +92,11 @@ export function createDeskShadows({
   const pen = footprint.getContext('2d');
   pen.fillStyle = '#16171b';
   for (const blur of [14, 5]) {
-    pen.filter = `blur(${blur}px)`;
+    if ('filter' in pen) pen.filter = `blur(${blur}px)`;
+    else {
+      pen.shadowColor = 'rgba(0,0,0,0.65)';
+      pen.shadowBlur = blur * 2;
+    }
     pen.globalAlpha = blur === 14 ? 0.34 : 0.5;
     roundedRect(pen, 24, 48, 80, 160, 38);
     pen.fill();
@@ -120,5 +128,5 @@ export function createDeskShadows({
   cardShadow.rotation.x = -Math.PI / 2;
   scene.add(cardShadow);
 
-  return { contact, footprint, mouseShadow, penumbra, cardShadow };
+  return { footprint, mouseShadow, penumbra, cardShadow };
 }
