@@ -14,7 +14,7 @@
 [data-brand="zatiaras"] {
   --brand: #ff1081;
   --on: #fff;
-  --fine: #241a20;
+  --fine: #140d11;
   --flow: #f2006f;
   --brand-font: "Zatiaras Display", sans-serif;
   --logo: 50cqw;
@@ -39,7 +39,7 @@
 [data-brand="laris"] {
   --brand: #16243b;
   --on: #f6f1e7;
-  --brand-font: "Plus Jakarta Sans", Jakarta, sans-serif;
+  --brand-font: "Plus Jakarta Sans", sans-serif;
   --logo: 56cqw;
   --prop: 28.7cqw;
   --edge: 8cqw;
@@ -47,7 +47,7 @@
 [data-brand="motor"] {
   --brand: #ffc42e;
   --on: #011f28;
-  --brand-font: "Plus Jakarta Sans", Jakarta, sans-serif;
+  --brand-font: "Plus Jakarta Sans", sans-serif;
   --logo: 48cqw;
   --prop: 34cqw;
   --edge: 4.8cqw;

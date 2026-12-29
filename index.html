@@ -7,29 +7,77 @@
 <meta name="description" content="Portofolio Zul Ilmi Ihsan, Product Engineer dan Forward Deployed Engineer di Samarinda. Saya juga mengerjakan desain grafis untuk usaha lokal.">
 <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="assets/logo-z.svg" type="image/svg+xml" sizes="any">
-<meta name="claude:search" content="Portfolio of Zul Ilmi Ihsan, a Product Engineer and Forward Deployed Engineer based in Samarinda, Indonesia, who also works as a Graphic Designer, shown as a 3D desk scene: a PC monitor that cycles through his projects and colourful print work, and a lanyard name tag hanging from the monitor corner that visitors can drag, swing and flip for contact details. Light mode in white and blue, dark mode in dark grey and yellow, a camera that zooms between the name tag, the monitor and the whole desk as you scroll, followed by selected projects, a print gallery and contact links. Also called 3D portfolio, nametag portfolio.">
 <script>(()=>{const r=document.documentElement;let t=null;try{t=localStorage.getItem('zi-theme');if(localStorage.getItem('zi-lang')==='en')r.lang='en'}catch{}r.setAttribute('data-theme',t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));r.classList.add('js')})();</script>
 <script>
-function openingAsset(){
-  const root=document.documentElement;
-  return 'assets/start-'+(matchMedia('(max-aspect-ratio:1/1)').matches?'tall':'wide')+'-'+(root.dataset.theme==='dark'?'dark':'light')+'-'+(root.lang==='en'?'en':'id')+'.webp?v=63';
-}
-const firstImage=document.createElement('link');
-firstImage.rel='preload';firstImage.as='image';firstImage.fetchPriority='high';
-firstImage.href=openingAsset();document.head.append(firstImage);
+(() => {
+  function openingAsset() {
+    const root = document.documentElement;
+    const shape = matchMedia('(max-aspect-ratio:1/1)').matches ? 'tall' : 'wide';
+    const theme = root.dataset.theme === 'dark' ? 'dark' : 'light';
+    const lang = root.lang === 'en' ? 'en' : 'id';
+    return 'assets/start-' + shape + '-' + theme + '-' + lang + '.webp?v=64';
+  }
+
+  window.__portfolioBoot = { openingAsset };
+  const firstImage = document.createElement('link');
+  firstImage.rel = 'preload';
+  firstImage.as = 'image';
+  firstImage.fetchPriority = 'high';
+  firstImage.href = openingAsset();
+  document.head.append(firstImage);
+})();
 </script>
 <link rel="preload" href="assets/vendor/jakarta.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="styles.css?v=81" as="style">
-<link rel="stylesheet" href="styles.css?v=81">
-<link rel="stylesheet" href="assets/brands/brands.css?v=81">
+<link rel="preload" href="styles.css?v=82" as="style">
+<link rel="stylesheet" href="styles.css?v=82">
+<link rel="stylesheet" href="assets/brands/brands.css?v=82">
 <script>
 // Warm the module cache for the studio worker/page fallback; skipped where
 // Worker or OffscreenCanvas is missing (lite mode never imports them).
-if('Worker'in window&&window.OffscreenCanvas){
-for(const href of['assets/vendor/three.module.min.js','studio/config.js?v=81','studio/card.js?v=81','studio/slides.js?v=81','studio/wall.js?v=81','studio/rope.js?v=81','studio/shaders.js?v=81','studio/globe.js?v=81','studio/keyboard.js?v=81','studio/shadows.js?v=81','studio/camera.js?v=81','assets/vendor/addons/loaders/GLTFLoader.js?v=4','assets/vendor/addons/geometries/RoundedBoxGeometry.js?v=4','assets/vendor/addons/environments/RoomEnvironment.js?v=4']){
-const l=document.createElement('link');l.rel='modulepreload';l.href=href;document.head.append(l)}}
+if ('Worker' in window && window.OffscreenCanvas) {
+  for (const href of [
+    'assets/vendor/three.module.min.js',
+    'studio/badge.js?v=82',
+    'studio/camera.js?v=82',
+    'studio/card-art.js?v=82',
+    'studio/card.js?v=82',
+    'studio/config.js?v=82',
+    'studio/desktop-cache.js?v=82',
+    'studio/globe.js?v=82',
+    'studio/input.js?v=82',
+    'studio/keyboard.js?v=82',
+    'studio/lifecycle.js?v=82',
+    'studio/lighting.js?v=82',
+    'studio/monitor.js?v=82',
+    'studio/pendant.js?v=82',
+    'studio/render.js?v=82',
+    'studio/room.js?v=82',
+    'studio/rope.js?v=82',
+    'studio/scene.js?v=82',
+    'studio/shaders.js?v=82',
+    'studio/shadows.js?v=82',
+    'studio/slides.js?v=82',
+    'studio/viewer.js?v=82',
+    'studio/wall.js?v=82',
+    'studio/warmup.js?v=82',
+    'assets/vendor/addons/loaders/GLTFLoader.js?v=4',
+    'assets/vendor/addons/geometries/RoundedBoxGeometry.js?v=4',
+    'assets/vendor/addons/environments/RoomEnvironment.js?v=4'
+  ]) {
+    const link = document.createElement('link');
+    link.rel = 'modulepreload';
+    link.href = href;
+    document.head.append(link);
+  }
+}
 </script>
-<script src="portfolio.js?v=81" defer></script>
+<link rel="modulepreload" href="./host/audio.js?v=82">
+<link rel="modulepreload" href="./host/monitor-bridge.js?v=82">
+<link rel="modulepreload" href="./host/renderer-host.js?v=82">
+<link rel="modulepreload" href="./host/scroll-step.js?v=82">
+<link rel="modulepreload" href="./host/showcase.js?v=82">
+<link rel="modulepreload" href="./host/ui.js?v=82">
+<script type="module" src="portfolio.js?v=82"></script>
 <style>
 :root{--f:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;--bg:#ffffff;--ink:#17191d}
 html[data-theme=dark]{--bg:#1f2124;--ink:#ececea}
@@ -46,21 +94,26 @@ html.lite #opening{display:none}
   <p>Product Engineer &amp; Forward Deployed Engineer · Samarinda, Indonesia</p>
 </div>
 <div class="descent">
-<div id="workspace" data-preview-rev="f04de1cadf1c79be">
+<div id="workspace" data-preview-rev="7b22c30bc2192be6">
 <div class="room" aria-hidden="true"></div>
 <img id="opening" decoding="async" fetchpriority="high" alt="" width="1920" height="900">
 <script>
 (()=> {
   const opening=document.getElementById('opening');
   const tall=matchMedia('(max-aspect-ratio:1/1)');
+  const boot=window.__portfolioBoot;
+  delete window.__portfolioBoot;
+  const previewListeners=new AbortController();
+  const {signal}=previewListeners;
   function preview(){
     if(!opening.isConnected)return;
-    opening.src=openingAsset();
+    opening.src=boot.openingAsset();
   }
   preview();
-  tall.addEventListener('change',preview);
-  addEventListener('themechange',preview);
-  addEventListener('portfolio-language',preview);
+  tall.addEventListener('change',preview,{signal});
+  addEventListener('themechange',preview,{signal});
+  addEventListener('portfolio-language',preview,{signal});
+  window.__releaseBootScroll=()=>previewListeners.abort();
   // Hold premature top-of-page scrolls while 3D boots without locking native
   // scroll restoration on deep-scrolled reloads or #projects hash links.
   if(!location.hash||location.hash==='#top'){
@@ -88,6 +141,7 @@ html.lite #opening{display:none}
     };
     const onKey=(e)=>{
       if(window.scrollY>0||e.ctrlKey||e.metaKey||e.altKey)return;
+      if(e.key===' '&&e.target instanceof Element&&e.target.closest('button,a,input,textarea,select,[contenteditable]'))return;
       if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();nudge()}
     };
     window.addEventListener('wheel',onWheel,{passive:false});
@@ -96,6 +150,7 @@ html.lite #opening{display:none}
     window.addEventListener('keydown',onKey,{passive:false});
     const release=()=>{
       reveal();
+      previewListeners.abort();
       clearTimeout(failsafe);
       window.removeEventListener('wheel',onWheel);
       window.removeEventListener('touchstart',onTouchStart);
@@ -152,6 +207,12 @@ html.lite #opening{display:none}
         </div>
       </div>
       <span id="announcement" class="sr-only" role="status">Memuat</span>
+      <script>
+        (() => {
+          if (document.documentElement.lang === 'en')
+            document.getElementById('announcement').textContent = 'Loading';
+        })();
+      </script>
 </div>
 </div>
 
@@ -175,7 +236,7 @@ html.lite #opening{display:none}
         <summary>
           <span class="num" aria-hidden="true">01</span>
           <strong>ZatiarasPOS</strong>
-          <span class="kind" data-en="Web &amp; Android POS">Kasir web & Android</span>
+          <span class="kind" data-en="Web &amp; Android POS">Kasir web &amp; Android</span>
           <time datetime="2025">2025</time>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg>
         </summary>
@@ -301,7 +362,7 @@ html.lite #opening{display:none}
   </div>
   <section class="print brand-stage" data-brand="zatiaras" aria-labelledby="printTitle">
       <div class="brand-head">
-        <h2 id="printTitle" data-en="Print design">Desain cetak</h2>
+        <h2 aria-level="3" id="printTitle" data-en="Print design">Desain cetak</h2>
         <p class="range"><img src="assets/brands/zatiaras-white.svg" width="970" height="277" alt="Zatiaras Juice" loading="lazy" decoding="async"></p>
         <img class="prop" src="assets/brands/zatiaras-cups.webp" width="1000" height="780" alt="" loading="lazy" decoding="async">
       </div>
@@ -325,21 +386,21 @@ html.lite #opening{display:none}
 
     <section class="print brand-stage" data-brand="zatiaras-id" aria-labelledby="zatiarasTitle">
       <div class="brand-head">
-        <h2 id="zatiarasTitle" data-en="Brand identity">Identitas merek</h2>
+        <h2 aria-level="3" id="zatiarasTitle" data-en="Brand identity">Identitas merek</h2>
         <p class="range"><img src="assets/brands/zatiaras.svg" width="970" height="277" alt="Zatiaras Juice" loading="lazy" decoding="async"></p>
       </div>
       <noscript><a href="assets/karya/zj-logo.webp">Zatiaras Juice: Sistem logo</a> · <a href="assets/karya/zj-grafis.webp">Zatiaras Juice: Bahasa grafis</a> · <a href="assets/karya/zj-web.webp">Zatiaras Juice: Prototipe web 3D</a></noscript>
       <div class="gallery trio">
       <figure>
-        <button type="button" class="lbopen" data-cap-en="Zatiaras Juice: Logo system" data-alt-en="Zatiaras Juice: Logo system" data-src="assets/karya/zj-logo.webp" data-cap="Zatiaras Juice: Sistem logo"><img width="794" height="1123" alt="Zatiaras Juice: Sistem logo" decoding="async"></button>
+        <button type="button" class="lbopen" data-cap-en="Zatiaras Juice: Logo system" data-alt-en="Zatiaras Juice: Logo system" data-src="assets/karya/zj-logo.webp" data-cap="Zatiaras Juice: Sistem logo"><img loading="lazy" width="794" height="1123" alt="Zatiaras Juice: Sistem logo" decoding="async"></button>
         <figcaption data-en="Logo system">Sistem logo</figcaption>
       </figure>
       <figure>
-        <button type="button" class="lbopen" data-cap-en="Zatiaras Juice: Graphic language" data-alt-en="Zatiaras Juice: Graphic language" data-src="assets/karya/zj-grafis.webp" data-cap="Zatiaras Juice: Bahasa grafis"><img width="794" height="1123" alt="Zatiaras Juice: Bahasa grafis" decoding="async"></button>
+        <button type="button" class="lbopen" data-cap-en="Zatiaras Juice: Graphic language" data-alt-en="Zatiaras Juice: Graphic language" data-src="assets/karya/zj-grafis.webp" data-cap="Zatiaras Juice: Bahasa grafis"><img loading="lazy" width="794" height="1123" alt="Zatiaras Juice: Bahasa grafis" decoding="async"></button>
         <figcaption data-en="Graphic language">Bahasa grafis</figcaption>
       </figure>
       <figure>
-        <button type="button" class="lbopen" data-cap-en="Zatiaras Juice: 3D web prototype" data-alt-en="Zatiaras Juice: 3D web prototype" data-src="assets/karya/zj-web.webp" data-cap="Zatiaras Juice: Prototipe web 3D"><img width="1400" height="943" alt="Zatiaras Juice: Prototipe web 3D" decoding="async"></button>
+        <button type="button" class="lbopen" data-cap-en="Zatiaras Juice: 3D web prototype" data-alt-en="Zatiaras Juice: 3D web prototype" data-src="assets/karya/zj-web.webp" data-cap="Zatiaras Juice: Prototipe web 3D"><img loading="lazy" width="1400" height="943" alt="Zatiaras Juice: Prototipe web 3D" decoding="async"></button>
         <figcaption data-en="3D web prototype">Prototipe web 3D</figcaption>
       </figure>
       </div>
@@ -347,22 +408,22 @@ html.lite #opening{display:none}
 
     <section class="print brand-stage" data-brand="warkop" aria-labelledby="warkopTitle">
       <div class="brand-head">
-        <h2 id="warkopTitle" data-en="Menu book and promos">Buku menu dan promo</h2>
+        <h2 aria-level="3" id="warkopTitle" data-en="Menu book and promos">Buku menu dan promo</h2>
         <p class="range"><img src="assets/brands/warkop.svg" width="4041" height="1790" alt="Warkop Zatiaras" loading="lazy" decoding="async"></p>
         <img class="prop" src="assets/brands/warkop-plate.webp" width="900" height="900" alt="" loading="lazy" decoding="async">
       </div>
       <noscript><a href="assets/karya/wz-menu.webp">Warkop Zatiaras: Sampul buku menu</a> · <a href="assets/karya/wz-lalapan.webp">Warkop Zatiaras: Menu lalapan</a> · <a href="assets/karya/wz-malam.webp">Warkop Zatiaras: Poster tengah malam</a></noscript>
       <div class="gallery trio">
       <figure>
-        <button type="button" class="lbopen" data-cap-en="Warkop Zatiaras: Menu book cover" data-alt-en="Warkop Zatiaras: Menu book cover" data-src="assets/karya/wz-menu.webp" data-cap="Warkop Zatiaras: Sampul buku menu"><img width="1080" height="1350" alt="Warkop Zatiaras: Sampul buku menu" decoding="async"></button>
+        <button type="button" class="lbopen" data-cap-en="Warkop Zatiaras: Menu book cover" data-alt-en="Warkop Zatiaras: Menu book cover" data-src="assets/karya/wz-menu.webp" data-cap="Warkop Zatiaras: Sampul buku menu"><img loading="lazy" width="1080" height="1350" alt="Warkop Zatiaras: Sampul buku menu" decoding="async"></button>
         <figcaption data-en="Menu book cover">Sampul buku menu</figcaption>
       </figure>
       <figure>
-        <button type="button" class="lbopen" data-cap-en="Warkop Zatiaras: Lalapan menu" data-alt-en="Warkop Zatiaras: Lalapan menu" data-src="assets/karya/wz-lalapan.webp" data-cap="Warkop Zatiaras: Menu lalapan"><img width="1080" height="1350" alt="Warkop Zatiaras: Menu lalapan" decoding="async"></button>
+        <button type="button" class="lbopen" data-cap-en="Warkop Zatiaras: Lalapan menu" data-alt-en="Warkop Zatiaras: Lalapan menu" data-src="assets/karya/wz-lalapan.webp" data-cap="Warkop Zatiaras: Menu lalapan"><img loading="lazy" width="1080" height="1350" alt="Warkop Zatiaras: Menu lalapan" decoding="async"></button>
         <figcaption data-en="Lalapan menu">Menu lalapan</figcaption>
       </figure>
       <figure>
-        <button type="button" class="lbopen" data-cap-en="Warkop Zatiaras: Late-night poster" data-alt-en="Warkop Zatiaras: Late-night poster" data-src="assets/karya/wz-malam.webp" data-cap="Warkop Zatiaras: Poster tengah malam"><img width="1080" height="1350" alt="Warkop Zatiaras: Poster tengah malam" decoding="async"></button>
+        <button type="button" class="lbopen" data-cap-en="Warkop Zatiaras: Late-night poster" data-alt-en="Warkop Zatiaras: Late-night poster" data-src="assets/karya/wz-malam.webp" data-cap="Warkop Zatiaras: Poster tengah malam"><img loading="lazy" width="1080" height="1350" alt="Warkop Zatiaras: Poster tengah malam" decoding="async"></button>
         <figcaption data-en="Late-night poster">Poster tengah malam</figcaption>
       </figure>
       </div>
@@ -370,22 +431,22 @@ html.lite #opening{display:none}
 
     <section class="print brand-stage" data-brand="laris" aria-labelledby="larisTitle">
       <div class="brand-head">
-        <h2 id="larisTitle" data-en="Logo, mascot and feed">Logo, maskot, dan feed</h2>
+        <h2 aria-level="3" id="larisTitle" data-en="Logo, mascot and feed">Logo, maskot, dan feed</h2>
         <p class="range"><img src="assets/brands/laris.svg" width="844" height="113" alt="Laris Banar" loading="lazy" decoding="async"></p>
         <img class="prop" src="assets/brands/laris-mascot.webp" width="693" height="760" alt="" loading="lazy" decoding="async">
       </div>
       <noscript><a href="assets/karya/lb-logo.webp">Laris Banar: Sistem logo</a> · <a href="assets/karya/lb-maskot-krem.webp">Laris Banar: Maskot</a> · <a href="assets/karya/lb-feed.webp">Laris Banar: Konten edukasi</a></noscript>
       <div class="gallery trio">
       <figure>
-        <button type="button" class="lbopen" data-cap-en="Laris Banar: Logo system" data-alt-en="Laris Banar: Logo system" data-src="assets/karya/lb-logo.webp" data-cap="Laris Banar: Sistem logo"><img width="1349" height="1400" alt="Laris Banar: Sistem logo" decoding="async"></button>
+        <button type="button" class="lbopen" data-cap-en="Laris Banar: Logo system" data-alt-en="Laris Banar: Logo system" data-src="assets/karya/lb-logo.webp" data-cap="Laris Banar: Sistem logo"><img loading="lazy" width="1349" height="1400" alt="Laris Banar: Sistem logo" decoding="async"></button>
         <figcaption data-en="Logo system">Sistem logo</figcaption>
       </figure>
       <figure>
-        <button type="button" class="lbopen" data-cap-en="Laris Banar: Mascot" data-alt-en="Laris Banar: Mascot" data-src="assets/karya/lb-maskot-krem.webp" data-cap="Laris Banar: Maskot"><img width="700" height="831" alt="Laris Banar: Maskot" decoding="async"></button>
+        <button type="button" class="lbopen" data-cap-en="Laris Banar: Mascot" data-alt-en="Laris Banar: Mascot" data-src="assets/karya/lb-maskot-krem.webp" data-cap="Laris Banar: Maskot"><img loading="lazy" width="700" height="831" alt="Laris Banar: Maskot" decoding="async"></button>
         <figcaption data-en="Mascot">Maskot</figcaption>
       </figure>
       <figure>
-        <button type="button" class="lbopen" data-cap-en="Laris Banar: Educational post" data-alt-en="Laris Banar: Educational post" data-src="assets/karya/lb-feed.webp" data-cap="Laris Banar: Konten edukasi"><img width="1080" height="1440" alt="Laris Banar: Konten edukasi" decoding="async"></button>
+        <button type="button" class="lbopen" data-cap-en="Laris Banar: Educational post" data-alt-en="Laris Banar: Educational post" data-src="assets/karya/lb-feed.webp" data-cap="Laris Banar: Konten edukasi"><img loading="lazy" width="1080" height="1440" alt="Laris Banar: Konten edukasi" decoding="async"></button>
         <figcaption data-en="Educational post">Konten edukasi</figcaption>
       </figure>
       </div>
@@ -393,22 +454,22 @@ html.lite #opening{display:none}
 
     <section class="print brand-stage" data-brand="motor" aria-labelledby="motorTitle">
       <div class="brand-head">
-        <h2 id="motorTitle" data-en="Logo and feed">Logo dan feed</h2>
+        <h2 aria-level="3" id="motorTitle" data-en="Logo and feed">Logo dan feed</h2>
         <p class="range"><img src="assets/brands/motor.svg" width="921" height="536" alt="Beli Motor SAH" loading="lazy" decoding="async"></p>
         <img class="prop" src="assets/brands/motor-sah.svg" width="429" height="270" alt="" loading="lazy" decoding="async">
       </div>
       <noscript><a href="assets/karya/bm-sampul.webp">Beli Motor SAH: Sampul carousel</a> · <a href="assets/karya/bm-stnk.webp">Beli Motor SAH: STNK dan BPKB</a> · <a href="assets/karya/bm-risiko.webp">Beli Motor SAH: Skenario terburuk</a></noscript>
       <div class="gallery trio">
       <figure>
-        <button type="button" class="lbopen" data-cap-en="Beli Motor SAH: Carousel cover" data-alt-en="Beli Motor SAH: Carousel cover" data-src="assets/karya/bm-sampul.webp" data-cap="Beli Motor SAH: Sampul carousel"><img width="1400" height="1750" alt="Beli Motor SAH: Sampul carousel" decoding="async"></button>
+        <button type="button" class="lbopen" data-cap-en="Beli Motor SAH: Carousel cover" data-alt-en="Beli Motor SAH: Carousel cover" data-src="assets/karya/bm-sampul.webp" data-cap="Beli Motor SAH: Sampul carousel"><img loading="lazy" width="1400" height="1750" alt="Beli Motor SAH: Sampul carousel" decoding="async"></button>
         <figcaption data-en="Carousel cover">Sampul carousel</figcaption>
       </figure>
       <figure>
-        <button type="button" class="lbopen" data-cap-en="Beli Motor SAH: Vehicle papers explained" data-alt-en="Beli Motor SAH: Vehicle papers explained" data-src="assets/karya/bm-stnk.webp" data-cap="Beli Motor SAH: STNK dan BPKB"><img width="1400" height="1750" alt="Beli Motor SAH: STNK dan BPKB" decoding="async"></button>
+        <button type="button" class="lbopen" data-cap-en="Beli Motor SAH: Vehicle papers explained" data-alt-en="Beli Motor SAH: Vehicle papers explained" data-src="assets/karya/bm-stnk.webp" data-cap="Beli Motor SAH: STNK dan BPKB"><img loading="lazy" width="1400" height="1750" alt="Beli Motor SAH: STNK dan BPKB" decoding="async"></button>
         <figcaption data-en="Vehicle papers explained">STNK dan BPKB</figcaption>
       </figure>
       <figure>
-        <button type="button" class="lbopen" data-cap-en="Beli Motor SAH: Worst case" data-alt-en="Beli Motor SAH: Worst case" data-src="assets/karya/bm-risiko.webp" data-cap="Beli Motor SAH: Skenario terburuk"><img width="1400" height="1750" alt="Beli Motor SAH: Skenario terburuk" decoding="async"></button>
+        <button type="button" class="lbopen" data-cap-en="Beli Motor SAH: Worst case" data-alt-en="Beli Motor SAH: Worst case" data-src="assets/karya/bm-risiko.webp" data-cap="Beli Motor SAH: Skenario terburuk"><img loading="lazy" width="1400" height="1750" alt="Beli Motor SAH: Skenario terburuk" decoding="async"></button>
         <figcaption data-en="Worst case">Skenario terburuk</figcaption>
       </figure>
       </div>

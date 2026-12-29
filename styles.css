@@ -7,12 +7,25 @@
 }
 :root {
   --f: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --graphite: #17191d;
+  --blue: #2856a7;
+  --yellow: #f2ca49;
   --bg: #ffffff;
-  --ink: #17191d;
+  --ink: var(--graphite);
   --mute: #6c717b;
   --line: #e5e5e2;
-  --acc: #2856a7;
+  --acc: var(--blue);
   --gut: clamp(18px, 3vw, 36px);
+  /* Page-level layers, back to front. */
+  --z-opening: 1;
+  --z-monitor: 2;
+  --z-lamp: 3;
+  --z-expand: 4;
+  --z-sound: 5;
+  --z-globe: 6;
+  --z-intro: 7;
+  --z-preview: 8;
+  --z-tide: 9;
 }
 html[data-theme="dark"] {
   --bg: #1f2124;
@@ -43,7 +56,7 @@ body {
   --room-w: 106vw;
   --room-h: calc(var(--room-w) * 0.625);
   --pendant: 10vw;
-  --lamp-y: min(22vh, calc(var(--room-h) * 0.27));
+  --lamp-y: min(22dvh, calc(var(--room-h) * 0.27));
 }
 html.js #workspace {
   position: relative;
@@ -80,7 +93,7 @@ html.booting .tx {
 }
 /* The still hands over to the live scene underneath it. */
 html.gl #opening {
-  z-index: 1;
+  z-index: var(--z-opening);
   opacity: 0;
   transition: opacity 0.5s ease;
 }
@@ -90,19 +103,19 @@ html.js:not(.gl, .lite) #lamp {
   display: none;
 }
 html.js:not(.gl, .lite) #globe {
-  left: calc(50% - min(43vh, 31vw));
+  left: calc(50% - min(43dvh, 31vw));
   top: 62%;
-  width: min(32vh, 23vw);
-  height: min(32vh, 23vw);
+  width: min(32dvh, 23vw);
+  height: min(32dvh, 23vw);
   transform: translate(-50%, -50%);
   opacity: 0;
 }
 @media (max-aspect-ratio: 1 / 1) {
   html.js:not(.gl, .lite) #globe {
-    left: calc(50% - min(24vh, 29vw));
+    left: calc(50% - min(24dvh, 29vw));
     top: 55%;
-    width: min(30vh, 36vw);
-    height: min(30vh, 36vw);
+    width: min(30dvh, 36vw);
+    height: min(30dvh, 36vw);
   }
 }
 .lite-stage {
@@ -119,7 +132,7 @@ html.js:not(.gl, .lite) #globe {
   inset: 74% 0 0;
   background: linear-gradient(#d2d5da, var(--bg));
 }
-[data-theme="dark"] .lite-stage::before {
+html[data-theme="dark"] .lite-stage::before {
   background: linear-gradient(#383b40, var(--bg));
 }
 .lite-stage button {
@@ -134,10 +147,10 @@ html.js:not(.gl, .lite) #globe {
   height: auto;
 }
 .lite-stage .display {
-  width: min(60vw, 98vh);
+  width: min(60vw, 98dvh);
   position: relative;
   left: 3%;
-  margin-top: -8vh;
+  margin-top: -8dvh;
   border: clamp(6px, 1.2vw, 16px) solid #1e2024;
   border-radius: 12px;
   background: #1e2024;
@@ -165,8 +178,8 @@ html.js:not(.gl, .lite) #globe {
   position: absolute;
   left: 12%;
   top: 35%;
-  width: min(22vw, 32vh);
-  transform-origin: 50% -32vh;
+  width: min(22vw, 32dvh);
+  transform-origin: 50% -32dvh;
   transform-style: preserve-3d;
   touch-action: none;
   cursor: grab;
@@ -176,7 +189,7 @@ html.js:not(.gl, .lite) #globe {
   content: "";
   position: absolute;
   bottom: 98%;
-  height: 40vh;
+  height: 40dvh;
   width: 19%;
   left: 40.5%;
   background:
@@ -204,13 +217,13 @@ html.js:not(.gl, .lite) #globe {
   cursor: grabbing;
   transition: none;
 }
-[data-theme="dark"] .badge::before {
-  background-color: #f2ca49;
+html[data-theme="dark"] .lite-stage .badge::before {
+  background-color: var(--yellow);
 }
 @media (max-aspect-ratio: 1 / 1) {
   .lite-stage {
-    --monitor: min(89vw, 68vh);
-    --card: min(36vw, 22vh);
+    --monitor: min(89vw, 68dvh);
+    --card: min(36vw, 22dvh);
   }
   .lite-stage .display {
     position: absolute;
@@ -226,7 +239,7 @@ html.js:not(.gl, .lite) #globe {
     transform-origin: 50% calc(var(--monitor) * -0.56);
   }
   .lite-stage .badge::before {
-    height: calc(var(--monitor) * 0.56 + 1vh);
+    height: calc(var(--monitor) * 0.56 + 1dvh);
     width: 15%;
     left: 42.5%;
   }
@@ -275,7 +288,7 @@ html.gl #workspace.scrolled #gl {
       display: block;
       position: absolute;
       inset: 0;
-      z-index: 9;
+      z-index: var(--z-tide);
       touch-action: pan-y pinch-zoom;
       background: var(--bg);
       color: var(--bg);
@@ -411,6 +424,14 @@ html.gl #workspace.scrolled #gl {
     html.js:not(.lite, .nogl) .work details:nth-of-type(6)::after {
       animation-range: 54dvh 80dvh;
     }
+    html.js:not(.lite, .nogl) .work details:nth-of-type(7),
+    html.js:not(.lite, .nogl) .work details:nth-of-type(7)::after {
+      animation-range: 60dvh 86dvh;
+    }
+    html.js:not(.lite, .nogl) .work details:nth-of-type(8),
+    html.js:not(.lite, .nogl) .work details:nth-of-type(8)::after {
+      animation-range: 66dvh 92dvh;
+    }
     @keyframes page-rise {
       from {
         transform: translate3d(0, 100%, 0);
@@ -501,6 +522,10 @@ html.gl #workspace.scrolled #gl {
   margin: 6px 0 0;
   color: var(--mute);
 }
+/* Clips full-bleed brand art at the page edge; unlike hidden, keeps sticky working. */
+main {
+  overflow-x: clip;
+}
 a {
   color: inherit;
   text-underline-offset: 0.25em;
@@ -565,10 +590,9 @@ html[data-renderer="canvas"] body {
   height: 933px;
   transform-origin: 0 0;
   border: 0;
-  z-index: 2;
+  z-index: var(--z-monitor);
   visibility: hidden;
   opacity: 0;
-  will-change: transform;
   contain: strict;
   /* Leave the lanyard, clasp and card in front of the desktop. */
   clip-path: polygon(
@@ -585,6 +609,9 @@ html.gl #monitor-os[data-ready] {
 }
 html.gl #monitor-os[data-live] {
   opacity: 1;
+}
+#monitor-os[data-live] {
+  will-change: transform;
 }
 #monitor-os[inert] {
   pointer-events: none;
@@ -641,9 +668,6 @@ html.js:not(.nogl) .identity,
   opacity: 0;
   transition: opacity 0.36s ease;
 }
-html.gl:not(.lite) .room::before {
-  display: none;
-}
 html.js:not(.lite) .room {
   background:
     radial-gradient(
@@ -661,7 +685,7 @@ html.js:not(.lite) .room::after {
   mask-image: none;
   background: radial-gradient(ellipse at 6% 27%, #3c4046, #202227 74%);
 }
-[data-theme="dark"] .room::after {
+html[data-theme="dark"] .room::after {
   opacity: 1;
 }
 html.gl:not(.lite) #lamp {
@@ -675,7 +699,7 @@ html.gl:not(.lite) #lamp {
 }
 #lamp {
   position: fixed;
-  z-index: 3;
+  z-index: var(--z-lamp);
   right: var(--pendant);
   top: var(--lamp-y);
   width: max(48px, calc(var(--room-w) * 0.116));
@@ -697,7 +721,7 @@ html.gl:not(.lite) #lamp:focus-visible {
   position: absolute;
   right: clamp(10px, 2vw, 28px);
   bottom: clamp(10px, 2vw, 24px);
-  z-index: 4;
+  z-index: var(--z-sound);
   width: 44px;
   height: 44px;
   padding: 12px;
@@ -723,25 +747,19 @@ html.gl:not(.lite) #lamp:focus-visible {
 }
 @media (orientation: portrait) {
   body {
-    --room-w: clamp(146vw, 98vh, 170vw);
+    --room-w: clamp(146vw, 98dvh, 170vw);
     --pendant: 14vw;
-    --lamp-y: min(12vh, 24vw);
+    --lamp-y: min(12dvh, 24vw);
   }
   .room::before,
   .room::after {
     mask-image: linear-gradient(#222 53%, transparent 97%);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .room::after {
-    transition: none;
-    animation: none;
-  }
-}
 #globe {
-  --size: clamp(76px, min(10vw, 17vh), 160px);
+  --size: clamp(76px, min(10vw, 17dvh), 160px);
   position: absolute;
-  z-index: 4;
+  z-index: var(--z-globe);
   left: 9%;
   top: 52%;
   transform: translate(-50%, -50%);
@@ -791,12 +809,12 @@ html[lang="en"].lite .orb::before {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.06em;
 }
 .lang-pair span {
-  opacity: 0.58;
+  opacity: 0.74;
 }
 html[lang="id"] .lang-pair span:first-child,
 html[lang="en"] .lang-pair span:last-child {
@@ -824,7 +842,7 @@ html[lang="en"] .lang-pair span:last-child {
 @media (max-height: 480px) and (orientation: landscape) {
   #globe {
     top: 61%;
-    --size: clamp(48px, 15vh, 75px);
+    --size: clamp(48px, 15dvh, 75px);
   }
 }
 html.gl:not(.lite) #globe {
@@ -892,11 +910,11 @@ html:not(.js) .gallery {
   font-weight: 500;
   letter-spacing: -0.018em;
 }
-[data-theme="dark"] .tx {
+html[data-theme="dark"] .tx {
   --secondary: #b0b3ba;
   --rule: #42454a;
   --paper: #2d3035;
-  --acc: #f2ca49;
+  --acc: var(--yellow);
 }
 .tx :is(h2, p, figure) {
   margin: 0;
@@ -959,7 +977,7 @@ html.gl body:has(#workspace:not(.scrolled)) .tx :is(button, a, summary) {
   box-shadow: inset 6px 0 currentColor;
   transition: transform 0.35s ease;
 }
-[data-theme="dark"] #theme::before {
+html[data-theme="dark"] #theme::before {
   transform: rotate(180deg);
 }
 .tx .range,
@@ -1006,9 +1024,11 @@ html.gl body:has(#workspace:not(.scrolled)) .tx :is(button, a, summary) {
 }
 .work h2 {
   font-size: clamp(28px, 4vw, 64px);
-  font-weight: 500;
   letter-spacing: -0.054em;
   word-spacing: 0.055em;
+}
+.tx .work h2 {
+  font-weight: 650;
 }
 .work h2 sup {
   padding-top: 0.55em;
@@ -1132,11 +1152,6 @@ html.gl body:has(#workspace:not(.scrolled)) .tx :is(button, a, summary) {
 .tx .stack {
   margin-top: 12px;
 }
-.tx .print,
-.tx .contact {
-  margin-top: clamp(96px, 12vw, 180px);
-  contain: layout style;
-}
 .tx .gallery {
   display: grid;
   grid-template-columns: 1.35fr 1fr;
@@ -1156,6 +1171,21 @@ html.gl body:has(#workspace:not(.scrolled)) .tx :is(button, a, summary) {
 }
 .tx .gallery.trio figure:first-child {
   grid-row: auto;
+}
+.tx .gallery.trio .lbopen {
+  padding: 0;
+}
+@media (min-width: 701px) {
+  .tx .gallery.trio {
+    grid-template-columns: 1.25fr 1fr 1fr;
+    align-items: start;
+  }
+  .tx .gallery.trio figure:nth-child(2) {
+    margin-top: 12%;
+  }
+  .tx .print:nth-of-type(even) .gallery.trio {
+    grid-template-columns: 1fr 1fr 1.25fr;
+  }
 }
 .tx .lbopen {
   flex: 1;
@@ -1208,6 +1238,8 @@ html:has(#showcase[open]) {
   white-space: nowrap;
 }
 .tx .contact {
+  margin-top: clamp(96px, 12vw, 180px);
+  contain: layout style;
   border-top: 1px solid currentColor;
   padding: 40px 0 clamp(68px, 7vw, 104px);
 }
@@ -1402,12 +1434,19 @@ dialog::backdrop {
   font-size: 0.92rem;
 }
 .lb-top button {
+  position: relative;
   background: none;
   border: 1px solid #4a5160;
   color: #eef0f4;
   border-radius: 3px;
   padding: 6px 14px;
   cursor: pointer;
+}
+/* Extends the hit area to at least 44px without changing the visible button. */
+.lb-top button::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
 }
 .lb-sc {
   flex: 1;
@@ -1424,6 +1463,8 @@ dialog::backdrop {
 }
 #showcase button {
   border: 0;
+  color: inherit;
+  background: transparent;
   cursor: pointer;
   display: grid;
   place-items: center;
@@ -1434,10 +1475,17 @@ dialog::backdrop {
     background-color 0.18s ease,
     transform 0.18s ease;
 }
+#showcase button:hover,
+#showcase button:focus-visible {
+  background: var(--line);
+}
+#showcase button:active {
+  transform: scale(0.98);
+}
 #expand {
   --face: 16px;
   position: absolute;
-  z-index: 3;
+  z-index: var(--z-expand);
   display: grid;
   place-items: center;
   width: 30px;
@@ -1445,13 +1493,19 @@ dialog::backdrop {
   padding: 0;
   border: 0;
   background: none;
-  color: #24282e;
+  color: var(--ink);
   transform: translate(-50%, -50%);
   opacity: 0;
   pointer-events: none;
   cursor: pointer;
   touch-action: manipulation;
   transition: opacity 0.18s ease;
+}
+/* 44px hit area around the 30px by 32px control. */
+#expand::before {
+  content: "";
+  position: absolute;
+  inset: -6px -7px;
 }
 #expand[hidden] {
   display: none;
@@ -1550,17 +1604,6 @@ html.lite #expand,
   display: flex;
   align-items: center;
   gap: 4px;
-}
-#showcase button {
-  color: inherit;
-  background: transparent;
-}
-#showcase button:hover,
-#showcase button:focus-visible {
-  background: var(--line);
-}
-#showcase button:active {
-  transform: scale(0.98);
 }
 #showcase output {
   font-size: 13px;
@@ -1693,12 +1736,12 @@ html.lite #expand,
     text-wrap: balance;
   }
   #showcase .reading.accent {
-    background: #2856a7;
+    background: var(--blue);
     color: #fdfdfd;
   }
-  [data-theme="dark"] #showcase .reading.accent {
-    background: #f2ca49;
-    color: #17191d;
+  html[data-theme="dark"] #showcase .reading.accent {
+    background: var(--yellow);
+    color: var(--graphite);
   }
   #showcase .reading h2 {
     font-size: clamp(29px, 9vw, 64px);
@@ -1735,7 +1778,7 @@ html.lite #expand,
   top: 0;
   left: 0;
   pointer-events: none;
-  z-index: 8;
+  z-index: var(--z-preview);
   width: min(340px, 32vw);
   aspect-ratio: 1.42;
   object-fit: cover;
@@ -1777,14 +1820,6 @@ html.lite #expand,
     pointer-events: auto;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  #expand,
-  #expand svg,
-  #expand path,
-  #showcase button {
-    transition: none;
-  }
-}
 
 .tx .work .more {
   margin: 56px 0 0;
@@ -1801,7 +1836,7 @@ html.lite #expand,
 /* Keep the introduction clear of the suspended badge and globe. */
 .desk-intro {
   position: absolute;
-  z-index: 5;
+  z-index: var(--z-intro);
   opacity: 0;
   visibility: hidden;
   transition:
@@ -1877,10 +1912,10 @@ html:not(.gl) .wordmark-ink img {
     transform: translateY(0.35em);
   }
 }
-[data-theme="dark"] .desk-intro {
+html[data-theme="dark"] .desk-intro {
   color: #f6eddc;
 }
-[data-theme="dark"] .desk-intro img {
+html[data-theme="dark"] .desk-intro img {
   filter: brightness(0) invert(0.96);
 }
 @media (max-aspect-ratio: 1 / 1) {
@@ -1906,12 +1941,6 @@ html:not(.gl) .wordmark-ink img {
 @media (min-aspect-ratio: 21 / 10) {
   .desk-intro {
     left: 12%;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .desk-intro,
-  .wordmark * {
-    transition: none;
   }
 }
 
@@ -1984,9 +2013,6 @@ html:not(.gl) .wordmark-ink img {
   text-underline-offset: 6px;
   text-decoration-thickness: 1px;
   white-space: nowrap;
-}
-.tx .work h2 {
-  font-weight: 650;
 }
 .tx .feature summary {
   padding-block: clamp(24px, 3vw, 46px);
@@ -2102,21 +2128,6 @@ html:not(.gl) .wordmark-ink img {
   font-weight: 600;
   letter-spacing: -0.07em;
 }
-@media (min-width: 701px) {
-  .tx .gallery.trio {
-    grid-template-columns: 1.25fr 1fr 1fr;
-    align-items: start;
-  }
-  .tx .gallery.trio figure:nth-child(2) {
-    margin-top: 12%;
-  }
-  .tx .print:nth-of-type(even) .gallery.trio {
-    grid-template-columns: 1fr 1fr 1.25fr;
-  }
-  .tx .gallery.trio .lbopen {
-    padding: 0;
-  }
-}
 @media (max-width: 900px) {
   .field-meta {
     flex-wrap: wrap;
@@ -2156,19 +2167,16 @@ html:not(.gl) .wordmark-ink img {
   .tx .feature summary strong {
     font-size: clamp(21px, 5.8vw, 32px);
   }
-  .tx .gallery.trio .lbopen {
-    padding: 0;
-  }
   .design-title {
     padding-top: 26px;
   }
 }
 
 /* Each brand owns a full-width band. The spread shadow reaches both page edges without overflow. */
-.tx .print,
-.tx .design-title + .print {
+.tx .print {
   --full: calc(50% - 50vw);
   margin-top: 0;
+  contain: layout style;
   padding: clamp(56px, 7vw, 112px) 0 clamp(64px, 8vw, 128px);
   color: var(--on);
   background: var(--brand);
@@ -2293,14 +2301,5 @@ html:not(.gl) .wordmark-ink img {
   }
   60% {
     transform: rotate(-9deg);
-  }
-}
-@media (max-width: 700px) {
-  .tx .print,
-  .tx .design-title + .print {
-    margin-top: 0;
-  }
-  .tx .print .gallery .lbopen {
-    padding: 0;
   }
 }
