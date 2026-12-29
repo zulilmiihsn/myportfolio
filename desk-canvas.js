@@ -1,5 +1,5 @@
-import { createCanvasLayers } from './studio/canvas-layers.js?v=83';
-import { createCanvasParts } from './studio/canvas-parts.js?v=83';
+import { createCanvasLayers } from './studio/canvas-layers.js?v=84';
+import { createCanvasParts } from './studio/canvas-parts.js?v=84';
 // Canvas fallback for browsers without a usable WebGL context. The camera, mesh
 // transforms, picking and strap simulation are shared with the WebGL renderer.
 export function createDeskPainter(objects) {

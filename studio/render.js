@@ -1,5 +1,5 @@
-import { createResolveQuad } from './shaders.js?v=83';
-import { updateRoomFrame } from './wall.js?v=83';
+import { createResolveQuad } from './shaders.js?v=84';
+import { updateRoomFrame } from './wall.js?v=84';
 export function createRenderPipeline({
   THREE,
   options,

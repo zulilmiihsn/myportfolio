@@ -49,13 +49,19 @@ try {
     const shared = await page.evaluate(() => typeof Element.prototype.moveBefore === 'function');
     if (mode !== 'missing') {
       await monitor.locator('.bio').waitFor();
-      const click = (locator) => (phone ? locator.tap() : locator.click());
-      await click(monitor.locator('.shortcuts button').first());
-      await click(monitor.locator('.file').nth(1));
-      await monitor.locator('.project h2').filter({ hasText: 'Portal Arsip' }).waitFor();
-      assert.equal(await page.locator('#showcase[open]').count(), 0);
-      await click(monitor.locator('[data-app-id="about"]'));
-      await click(monitor.locator('.launch'));
+      if (phone) {
+        // Phones auto-open the fullscreen desktop on entering the monitor
+        // stage; the embedded desktop no longer drives the interactions.
+        await page.locator('#showcase[open]').waitFor({ state: 'attached', timeout: 15000 });
+      } else {
+        const click = (locator) => locator.click();
+        await click(monitor.locator('.shortcuts button').first());
+        await click(monitor.locator('.file').nth(1));
+        await monitor.locator('.project h2').filter({ hasText: 'Portal Arsip' }).waitFor();
+        assert.equal(await page.locator('#showcase[open]').count(), 0);
+        await click(monitor.locator('[data-app-id="about"]'));
+        await click(monitor.locator('.launch'));
+      }
     } else await page.locator('#expand').click();
     if (mode !== 'missing') {
       const frame = page.frameLocator('#showcase iframe');

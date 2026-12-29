@@ -1,6 +1,6 @@
-import { createBadge } from './badge.js?v=83';
-import { CARD, PALETTE as PAL } from './config.js?v=83';
-import * as ropeMod from './rope.js?v=83';
+import { createBadge } from './badge.js?v=84';
+import { CARD, PALETTE as PAL } from './config.js?v=84';
+import * as ropeMod from './rope.js?v=84';
 export function createStrapRig({
   THREE,
   scene,

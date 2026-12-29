@@ -237,6 +237,27 @@ html.lite #expand,
 #expand:is(:hover, :focus-visible) {
   opacity: 1;
 }
+/* Flash the fullscreen affordance once as the monitor stage arrives. */
+html:not(.lite)[data-view="1"] #expand {
+  animation: expand-reveal 3.4s ease-out 0.35s 1;
+}
+@keyframes expand-reveal {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  72% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-view="1"] #expand {
+    animation: none;
+  }
+}
 #expand svg,
 #showcase svg {
   width: 19px;

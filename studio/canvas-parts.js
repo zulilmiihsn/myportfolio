@@ -1,6 +1,6 @@
-import { createCanvasGlobe } from './canvas-globe.js?v=83';
-import { context2d } from './canvas-layers.js?v=83';
-import { MONITOR, roundedRect } from './config.js?v=83';
+import { createCanvasGlobe } from './canvas-globe.js?v=84';
+import { context2d } from './canvas-layers.js?v=84';
+import { MONITOR, roundedRect } from './config.js?v=84';
 
 const ATLAS_RECTS = {
   globe: [0, 0, 510, 630],

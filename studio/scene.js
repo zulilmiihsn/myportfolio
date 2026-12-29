@@ -1,9 +1,9 @@
-import * as cameraMod from './camera.js?v=83';
-import { SCREEN } from './config.js?v=83';
-import { bindInput } from './input.js?v=83';
-import { createRenderPipeline } from './render.js?v=83';
-import { createSceneInput, setupScene } from './scene-setup.js?v=83';
-import { compileStudio } from './warmup.js?v=83';
+import * as cameraMod from './camera.js?v=84';
+import { SCREEN } from './config.js?v=84';
+import { bindInput } from './input.js?v=84';
+import { createRenderPipeline } from './render.js?v=84';
+import { createSceneInput, setupScene } from './scene-setup.js?v=84';
+import { compileStudio } from './warmup.js?v=84';
 export async function runScene(context) {
   const {
     options,

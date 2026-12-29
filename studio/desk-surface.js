@@ -1,4 +1,4 @@
-import { paintFallbackWall } from './wall.js?v=83';
+import { paintFallbackWall } from './wall.js?v=84';
 
 export function createRoom({
   THREE,

@@ -1,6 +1,6 @@
 // Interactive 3D desk globe, meridian stand, and engraved ID/EN language plate.
 
-import { FONT_FAMILY } from './config.js?v=83';
+import { FONT_FAMILY } from './config.js?v=84';
 
 export function createGlobeSystem({
   THREE,

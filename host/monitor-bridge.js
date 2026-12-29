@@ -1,4 +1,4 @@
-export const desktopURL = 'ilmi/index.html?v=83';
+export const desktopURL = 'ilmi/index.html?v=84';
 
 export function setupMonitor({ workspace, viewer, root, signal, send, setControlStyle }) {
   let embedded,
@@ -8,7 +8,9 @@ export function setupMonitor({ workspace, viewer, root, signal, send, setControl
     pendingTap,
     mountTimer = 0,
     wallpaperTimer = 0,
-    wasZooming = false;
+    wasZooming = false,
+    autoOpen = false,
+    autoTimer = 0;
   function cancelMountTimer() {
     if (!mountTimer) return;
     clearTimeout(mountTimer);
@@ -153,9 +155,23 @@ export function setupMonitor({ workspace, viewer, root, signal, send, setControl
     () => {
       cancelMountTimer();
       cancelWallpaper();
+      clearTimeout(autoTimer);
     },
     { once: true }
   );
+
+  // The worker stops posting frames once the dolly settles, so the phone
+  // handoff polls on a timer instead of waiting for the next frame.
+  function tryAutoOpen() {
+    autoTimer = 0;
+    if (!autoOpen || viewer.dialog.open || signal.aborted) return;
+    if (stage !== 1 || wasZooming || !embedded?.hasAttribute('data-ready')) {
+      autoTimer = setTimeout(tryAutoOpen, 250);
+      return;
+    }
+    autoOpen = false;
+    viewer.open();
+  }
 
   function project({ view, bounds, zooming, scrolled, covered }) {
     if (embedded && !embedded.isConnected) embedded = null;
@@ -163,6 +179,10 @@ export function setupMonitor({ workspace, viewer, root, signal, send, setControl
       pendingTap = null;
       stage = view;
       root.dataset.view = view;
+      // A phone portrait frame cannot make the 16:9 monitor readable, so
+      // hand off to the fullscreen desktop once the dolly settles.
+      autoOpen = view === 1 && innerWidth < 500 && innerHeight > innerWidth;
+      if (autoOpen && !autoTimer) autoTimer = setTimeout(tryAutoOpen, 250);
     }
     // Wait until the camera settles and the user pauses scrolling so booting
     // React inside the iframe never stalls consecutive camera transitions.

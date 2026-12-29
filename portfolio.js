@@ -1,7 +1,7 @@
-import { setupAudio } from './host/audio.js?v=83';
-import { startRenderer } from './host/renderer-host.js?v=83';
-import { setupShowcase } from './host/showcase.js?v=83';
-import { setupPreviews, setupUI } from './host/ui.js?v=83';
+import { setupAudio } from './host/audio.js?v=84';
+import { startRenderer } from './host/renderer-host.js?v=84';
+import { setupShowcase } from './host/showcase.js?v=84';
+import { setupPreviews, setupUI } from './host/ui.js?v=84';
 
 async function main() {
   const root = document.documentElement;
