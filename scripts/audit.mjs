@@ -1,6 +1,6 @@
-// Automated repository quality gate: checks code hygiene, security, assets, and versions.
+// Automated repository quality gate: checks code hygiene, security, assets, headers, and versions.
 
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = join(import.meta.dir, '..');
@@ -18,20 +18,29 @@ function walk(dir, rel = '') {
   return results;
 }
 
+const hostModules = readdirSync(join(root, 'host'))
+  .filter((f) => f.endsWith('.js'))
+  .map((f) => `host/${f}`);
+const studioModules = readdirSync(join(root, 'studio'))
+  .filter((f) => f.endsWith('.js'))
+  .map((f) => `studio/${f}`);
+const ilmiModules = readdirSync(join(root, 'ilmi/os'))
+  .filter((f) => /\.(?:js|jsx)$/.test(f))
+  .map((f) => `ilmi/os/${f}`);
+
 const runtimeSources = [
   'index.html',
   'styles.css',
   'assets/brands/brands.css',
   'portfolio.js',
+  ...hostModules,
   'studio.js',
+  ...studioModules,
   'desk-canvas.js',
   'ilmi/index.html',
   'ilmi/portfolio.css',
   'ilmi/portfolio.jsx',
-  ...readdirSync(join(root, 'ilmi/os')).map((f) => `ilmi/os/${f}`),
-  ...readdirSync(join(root, 'studio'))
-    .filter((f) => f.endsWith('.js'))
-    .map((f) => `studio/${f}`)
+  ...ilmiModules
 ];
 
 const allCodeText = [
@@ -40,7 +49,7 @@ const allCodeText = [
   'ilmi/shell.css',
   'ilmi/build.mjs',
   'ilmi/export.mjs',
-  'v1.html',
+  'ilmi/opening.mjs',
   ...walk(join(root, 'assets/vendor'))
     .filter((f) => f.rel.endsWith('.js'))
     .map((f) => `assets/vendor/${f.rel}`)
@@ -48,7 +57,7 @@ const allCodeText = [
   .map((rel) => readFileSync(join(root, rel), 'utf8'))
   .join('\n');
 
-// 1. Hygiene & security checks on runtime sources.
+// 1. Hygiene, security sinks, external link rel, and comment language checks.
 const idCommentPattern =
   /\b(meja|tali|layar|karya|kamera|warna|tema|interaksi|pindah|bagian|belakang|depan|tombol|tulisan)\b/i;
 
@@ -64,36 +73,69 @@ for (const rel of runtimeSources) {
       failures.push(`${rel}: Indonesian comment found (${comment.slice(0, 48)})`);
     }
   }
-}
-
-// 2. External link security check in index.html.
-const html = readFileSync(join(root, 'index.html'), 'utf8');
-for (const match of html.matchAll(/<a\b[^>]*target=["']?_blank["']?[^>]*>/gi)) {
-  if (!/noopener/i.test(match[0])) {
-    failures.push(`index.html: target=_blank missing noopener (${match[0].slice(0, 60)})`);
+  for (const match of src.matchAll(/<a\b[^>]*target=["']?_blank["']?[^>]*>/gi)) {
+    if (!/noopener/i.test(match[0])) {
+      failures.push(`${rel}: target=_blank missing noopener (${match[0].slice(0, 60)})`);
+    }
   }
 }
 
-// 3. Cache-bust version consistency across entrypoints and studio modules.
-const versionMatches = [
-  ...html.matchAll(/(?:styles\.css|brands\.css|portfolio\.js|studio(?:\/[\w-]+)?\.js)\?v=(\d+)/g)
-].map((m) => m[1]);
-const studioVer = readFileSync(join(root, 'portfolio.js'), 'utf8').match(
-  /studio\.js\?v=(\d+)/
-)?.[1];
-const ilmiCssVer = readFileSync(join(root, 'ilmi/index.html'), 'utf8').match(
-  /portfolio\.css\?v=(\d+)/
-)?.[1];
-const studioFile = readFileSync(join(root, 'studio.js'), 'utf8');
-const studioImports = [...studioFile.matchAll(/(?:studio\/[\w-]+|desk-canvas)\.js\?v=(\d+)/g)].map(
-  (m) => m[1]
-);
-const allVersions = new Set([...versionMatches, studioVer, ilmiCssVer, ...studioImports]);
+// 2. Security headers & LF check on _headers.
+const headersPath = join(root, '_headers');
+const headersRaw = readFileSync(headersPath, 'utf8');
+if (headersRaw.includes('\r\n')) failures.push('_headers: contains CRLF line endings');
+for (const required of [
+  'X-Content-Type-Options: nosniff',
+  'Referrer-Policy:',
+  'Permissions-Policy:',
+  'Content-Security-Policy:',
+  '/host/*'
+]) {
+  if (!headersRaw.includes(required)) failures.push(`_headers: missing "${required}"`);
+}
+
+// 3. Cache-bust version consistency across entrypoints, host/, studio/, and ilmi/.
+const versionSources = [
+  'index.html',
+  'portfolio.js',
+  ...hostModules,
+  'studio.js',
+  ...studioModules,
+  'ilmi/index.html'
+];
+const versionPattern =
+  /(?:styles\.css|brands\.css|portfolio\.css|portfolio\.js|studio\.js|desk-canvas\.js|(?:host|studio)\/[\w-]+\.js|\.\/*[\w-]+\.js|ilmi\/index\.html)\?v=(\d+)/g;
+const allVersions = new Set();
+for (const rel of versionSources) {
+  const src = readFileSync(join(root, rel), 'utf8');
+  for (const match of src.matchAll(versionPattern)) {
+    // Skip vendor addons (?v=4) which have their own independent vendor version.
+    if (match[0].includes('vendor/')) continue;
+    allVersions.add(match[1]);
+  }
+}
 if (allVersions.size !== 1) {
   failures.push(`Inconsistent cache-bust versions found: ${[...allVersions].join(', ')}`);
 }
+const ilmiHtml = readFileSync(join(root, 'ilmi/index.html'), 'utf8');
+if (!/shell\.css\?v=/.test(ilmiHtml)) failures.push('ilmi/index.html: shell.css missing ?v= hash');
+if (!/desktop\.js\?v=/.test(ilmiHtml))
+  failures.push('ilmi/index.html: desktop.js missing ?v= hash');
 
-// 4. Orphan asset check (excluding intentional V1/vendor licenses and Blender sources).
+// 4. SVG hygiene check: forbid embedded C2PA manifests and script tags.
+for (const dir of ['assets', 'ilmi/media']) {
+  for (const file of walk(join(root, dir)).filter((f) => f.rel.endsWith('.svg'))) {
+    const svg = readFileSync(file.path, 'utf8');
+    if (/c2pa:|<metadata\b/i.test(svg)) {
+      failures.push(`${dir}/${file.rel}: contains embedded metadata/C2PA manifest`);
+    }
+    if (/<script\b/i.test(svg)) {
+      failures.push(`${dir}/${file.rel}: contains inline <script>`);
+    }
+  }
+}
+
+// 5. Orphan asset check (excluding vendor licenses).
 const dynamicPrefixes = ['desk-parts-', 'room-', 'start-'];
 for (const file of walk(join(root, 'assets'))) {
   if (file.rel.endsWith('LICENSE.txt')) continue;
@@ -107,11 +149,16 @@ for (const file of walk(join(root, 'assets'))) {
   if (!referenced) failures.push(`Orphan asset: assets/${file.rel}`);
 }
 
+// 6. Legacy V1 check.
+if (existsSync(join(root, 'v1.html'))) {
+  failures.push('Legacy v1.html should remain removed');
+}
+
 if (failures.length) {
   console.error('AUDIT FAILED:\n- ' + failures.join('\n- '));
   process.exit(1);
 }
 
 console.log(
-  `AUDIT PASSED: ${runtimeSources.length} runtime files, version v=${[...allVersions][0]}, 0 var, 0 unsafe sinks, 0 mixed comments, 0 orphan assets.`
+  `AUDIT PASSED: ${runtimeSources.length} runtime files, version v=${[...allVersions][0]}, 0 var, 0 unsafe sinks, 0 mixed comments, 0 C2PA SVGs, 0 orphan assets.`
 );

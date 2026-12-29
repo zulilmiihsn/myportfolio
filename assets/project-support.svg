@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="480" viewBox="0 0 680 480" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="480" viewBox="0 0 680 480" fill="none" role="img">
+  <title>Ilustrasi bot layanan pelanggan</title>
   <rect width="680" height="480" fill="#e3ded6"/>
-  <g font-family="Plus Jakarta Sans, Segoe UI, sans-serif" fill="#24282c">
+  <g font-family="system-ui, Segoe UI, sans-serif" fill="#24282c">
     <rect x="95" y="48" width="490" height="444" rx="26" fill="#c4bfb7"/>
     <rect x="95" y="40" width="490" height="460" rx="26" fill="#fdfcf9"/>
     <circle cx="151" cy="95" r="26" fill="#304f43"/>

@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="480" viewBox="0 0 680 480" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="480" viewBox="0 0 680 480" fill="none" role="img">
+  <title>Ilustrasi alat otomasi Facebook Marketplace</title>
   <rect width="680" height="480" fill="#192028"/>
-  <g font-family="Plus Jakarta Sans, Segoe UI, sans-serif" fill="#24282c">
+  <g font-family="system-ui, Segoe UI, sans-serif" fill="#24282c">
     <defs>
       <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.35" fill="#48515d"/></pattern>
       <g id="item"><rect width="232" height="90" rx="15" fill="#303a47" stroke="#52606e"/><rect width="55" height="55" x="18" y="17" rx="10" fill="#475667"/><path d="M27 57l12-14 9 6 6-7 11 15z" fill="#a5c0cf"/><circle cx="52" cy="32" r="5" fill="#a5c0cf"/><path d="M94 35h107m-107 19h62" stroke-linecap="round" stroke="#bac8d6" stroke-width="6"/></g>

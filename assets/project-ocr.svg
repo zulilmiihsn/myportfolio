@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="480" viewBox="0 0 680 480" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="480" viewBox="0 0 680 480" fill="none" role="img">
+  <title>Ilustrasi proyek OCR</title>
   <rect width="680" height="480" fill="#dcdfe5"/>
-  <g font-family="Plus Jakarta Sans, Segoe UI, sans-serif" fill="#24282c">
+  <g font-family="system-ui, Segoe UI, sans-serif" fill="#24282c">
     <g transform="rotate(-7 235 240)">
       <rect x="96" y="51" width="287" height="391" rx="7" fill="#b5bdca"/>
       <rect x="87" y="40" width="287" height="391" rx="7" fill="#fafafa"/>

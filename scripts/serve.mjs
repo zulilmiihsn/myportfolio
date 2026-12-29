@@ -1,29 +1,55 @@
-// Serve only portfolio files, with enough concurrent connections for the 3D scene and iLmi.
-import { join } from 'node:path';
+// Serves only portfolio files on loopback, with enough concurrent connections for the 3D scene and iLmi.
+// Paths resolve on every request, so files written by export.mjs or opening.mjs appear without a restart.
+import { relative, resolve, sep } from 'node:path';
 
-const root = join(import.meta.dir, '..');
-const files = new Map();
-const patterns = [
-  '{assets,ilmi,studio}/**/*',
-  '{index.html,v1.html,styles.css,portfolio.js,studio.js,desk-canvas.js}'
-];
-for (const pattern of patterns) {
-  for (const file of new Bun.Glob(pattern).scanSync({ cwd: root, onlyFiles: true })) {
-    if (/\.(?:jsx|mjs)$/.test(file)) continue;
-    files.set('/' + file.replaceAll('\\', '/'), join(root, file));
+const root = resolve(import.meta.dir, '..');
+const port = 8765;
+// Top-level entries that may be served. Anything else, including scripts/, blender/, .git/,
+// .wrangler/ and node_modules/, is refused without touching the disk.
+const allowedTop = new Set([
+  'assets',
+  'host',
+  'ilmi',
+  'studio',
+  'index.html',
+  'styles.css',
+  'portfolio.js',
+  'studio.js',
+  'desk-canvas.js'
+]);
+const blockedExtension = /\.(?:jsx|mjs)$/i;
+
+// Maps a request path to a file inside root, or null when the request must be refused.
+function resolveRequest(pathname) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return null;
   }
+  if (decoded === '/') decoded = '/index.html';
+  else if (decoded === '/ilmi' || decoded === '/ilmi/') decoded = '/ilmi/index.html';
+  if (decoded.includes('\0') || decoded.includes('\\')) return null;
+  const target = resolve(root, '.' + decoded);
+  const rel = relative(root, target);
+  if (!rel || rel.split(sep)[0] === '..' || !allowedTop.has(rel.split(sep)[0])) return null;
+  if (blockedExtension.test(rel)) return null;
+  return target;
 }
+
 const server = Bun.serve({
   hostname: '127.0.0.1',
-  port: 8765,
-  fetch(request) {
+  port,
+  async fetch(request) {
     const url = new URL(request.url);
     if (!['127.0.0.1', 'localhost'].includes(url.hostname))
       return new Response(null, { status: 403 });
     if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405 });
-    const path = files.get(url.pathname === '/' ? '/index.html' : url.pathname);
-    if (!path) return new Response('Not found', { status: 404 });
-    return new Response(Bun.file(path), { headers: { 'Cache-Control': 'no-cache' } });
+    const target = resolveRequest(url.pathname);
+    if (!target) return new Response('Not found', { status: 404 });
+    const file = Bun.file(target);
+    if (!(await file.exists())) return new Response('Not found', { status: 404 });
+    return new Response(file, { headers: { 'Cache-Control': 'no-cache' } });
   }
 });
 console.log(server.url.href);
