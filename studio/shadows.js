@@ -1,6 +1,6 @@
 // Soft procedural contact shadows for desk hardware, mouse footprint, and swinging badge.
 
-import { roundedRect } from './config.js?v=84';
+import { roundedRect } from './config.js?v=85';
 
 export function createDeskShadows({
   THREE,

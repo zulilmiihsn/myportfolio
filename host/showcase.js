@@ -1,4 +1,4 @@
-import { desktopURL } from './monitor-bridge.js?v=84';
+import { desktopURL } from './monitor-bridge.js?v=85';
 
 export function setupShowcase({ contacts, root, reduce }) {
   const dialog = document.getElementById('showcase'),

@@ -1,7 +1,8 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Toolbar, useItem } from './parts.jsx';
-import { t, usePortfolio } from './session.js';
+import { frame, t, usePortfolio } from './session.js';
+import { compact, store } from './windows.js';
 
 export function Gallery({ id }) {
   const { [id]: items, selection } = usePortfolio();
@@ -20,26 +21,36 @@ export function Gallery({ id }) {
   // Runs a frame later, after Spotlight has restored focus to its trigger.
   useEffect(() => {
     if (selection.id !== id) return;
-    const raf = requestAnimationFrame(() => ref.current?.focus({ preventScroll: true }));
+    const raf = requestAnimationFrame(() => {
+      // An arrow key may already have focused a file.
+      if (!ref.current?.contains(document.activeElement))
+        ref.current?.focus({ preventScroll: true });
+    });
     return () => cancelAnimationFrame(raf);
   }, [selection, id]);
   function step(by) {
     if (!inside.length) return;
     go(inside[(inside.indexOf(at) + by + inside.length) % inside.length]);
   }
+  // Arrow keys arrive here even when focus is on the page or the window header.
+  useEffect(() => {
+    function browse(e) {
+      const front = store.getState().windows.find((w) => w.isFocused && !w.isMinimized);
+      if (!compact() && front?.appId !== id) return;
+      e.preventDefault();
+      if (item.image) {
+        step(e.detail);
+        return;
+      }
+      const files = [...ref.current.querySelectorAll('.files button')];
+      const from = files.indexOf(document.activeElement);
+      files[from < 0 ? 0 : (from + e.detail + files.length) % files.length]?.focus();
+    }
+    frame.addEventListener('ilmi-browse', browse);
+    return () => frame.removeEventListener('ilmi-browse', browse);
+  }, [id, at, items]);
   return (
-    <div
-      ref={ref}
-      tabIndex={-1}
-      className={'gallery split ' + id + '-app'}
-      onKeyDown={(e) => {
-        const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-        if (!item.image || !by) return;
-        e.preventDefault();
-        e.stopPropagation();
-        step(by);
-      }}
-    >
+    <div ref={ref} tabIndex={-1} className={'gallery split ' + id + '-app'}>
       <Toolbar>
         {at > 0 && (
           <button

@@ -1,13 +1,13 @@
-import { CAMERA, CARD, MONITOR, SCREEN } from './config.js?v=84';
-import { createRoom } from './desk-surface.js?v=84';
-import * as globeMod from './globe.js?v=84';
-import * as keyboardMod from './keyboard.js?v=84';
-import { createLighting } from './lighting.js?v=84';
-import { createMonitor } from './monitor.js?v=84';
-import { createPendant } from './pendant.js?v=84';
-import * as shadersMod from './shaders.js?v=84';
-import * as shadowsMod from './shadows.js?v=84';
-import { createStrapRig } from './strap-rig.js?v=84';
+import { CAMERA, CARD, MONITOR, SCREEN } from './config.js?v=85';
+import { createRoom } from './desk-surface.js?v=85';
+import * as globeMod from './globe.js?v=85';
+import * as keyboardMod from './keyboard.js?v=85';
+import { createLighting } from './lighting.js?v=85';
+import { createMonitor } from './monitor.js?v=85';
+import { createPendant } from './pendant.js?v=85';
+import * as shadersMod from './shaders.js?v=85';
+import * as shadowsMod from './shadows.js?v=85';
+import { createStrapRig } from './strap-rig.js?v=85';
 export function setupScene(context, input, requestFrame) {
   const {
     options,

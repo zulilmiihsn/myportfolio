@@ -172,24 +172,25 @@ function Shell() {
         e.preventDefault();
         search((v) => !v);
       }
-      if (
-        embedded &&
+      const free =
         !spot &&
         !e.defaultPrevented &&
         !(
           e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable]')
-        )
-      ) {
+        );
+      if (free && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        const browse = new CustomEvent('ilmi-browse', {
+          detail: e.key === 'ArrowRight' ? 1 : -1,
+          cancelable: true
+        });
+        // Full screen keeps native scrolling unless the front app used the key.
+        if (!frame.dispatchEvent(browse) || embedded) e.preventDefault();
+        return;
+      }
+      if (embedded && free) {
         if (e.key === 'Escape') {
           frame.blur();
           host.focus();
-          return;
-        }
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-          e.preventDefault();
-          frame.dispatchEvent(
-            new CustomEvent('ilmi-browse', { detail: e.key === 'ArrowRight' ? 1 : -1 })
-          );
           return;
         }
         if (e.key === 'PageDown' || e.key === 'PageUp') {

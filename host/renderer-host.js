@@ -1,16 +1,16 @@
-import { layoutControls, setControlStyle } from './control-layout.js?v=84';
-import { createFallbacks } from './fallbacks.js?v=84';
-import { bridgeInput } from './input-bridge.js?v=84';
-import { setupMonitor } from './monitor-bridge.js?v=84';
-import { sceneCommands } from './scene-commands.js?v=84';
-import { setupScroll } from './scroll-step.js?v=84';
-import { watchLight, windowLight } from './sky.js?v=84';
+import { layoutControls, setControlStyle } from './control-layout.js?v=85';
+import { createFallbacks } from './fallbacks.js?v=85';
+import { bridgeInput } from './input-bridge.js?v=85';
+import { setupMonitor } from './monitor-bridge.js?v=85';
+import { sceneCommands } from './scene-commands.js?v=85';
+import { setupScroll } from './scroll-step.js?v=85';
+import { watchLight, windowLight } from './sky.js?v=85';
 import {
   measureViewport,
   observeDevicePixels,
   presentFrame,
   retireWorker
-} from './worker-link.js?v=84';
+} from './worker-link.js?v=85';
 
 export function startRenderer({
   root,
@@ -36,7 +36,7 @@ export function startRenderer({
     previewRev: workspace.dataset.previewRev
   };
   const saveContact = () => document.getElementById('vcard').click();
-  const studioURL = 'studio.js?v=84';
+  const studioURL = 'studio.js?v=85';
   let worker, openingTimer, guard, display;
   // Shared with the fallbacks and, as the scene, with scrolling and input.
   const state = {

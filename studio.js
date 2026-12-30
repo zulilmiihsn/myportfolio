@@ -1,7 +1,7 @@
 // The worker owns rendering and physics. The page retains native input, audio and navigation.
 // The same artwork routines also run in the document for the WebGL fallback.
 async function startStudio(options) {
-  const { createLifecycle } = await import('./studio/lifecycle.js?v=84');
+  const { createLifecycle } = await import('./studio/lifecycle.js?v=85');
   const lifecycle = createLifecycle();
   let renderer;
   try {
@@ -38,14 +38,14 @@ async function startStudio(options) {
     // Start module downloads before creating the WebGL context, which blocks this thread.
     const engine = lite ? null : import('./assets/vendor/three.module.min.js');
     engine?.catch(() => {});
-    const config = import('./studio/config.js?v=84');
+    const config = import('./studio/config.js?v=85');
     const studioModules = Promise.all([
       config,
-      import('./studio/desktop-cache.js?v=84'),
-      import('./studio/viewer.js?v=84'),
-      import('./studio/card-art.js?v=84'),
-      !cv ? import('./studio/lite.js?v=84') : import('./studio/scene.js?v=84'),
-      lite || software ? null : import('./studio/pendant.js?v=84')
+      import('./studio/desktop-cache.js?v=85'),
+      import('./studio/viewer.js?v=85'),
+      import('./studio/card-art.js?v=85'),
+      !cv ? import('./studio/lite.js?v=85') : import('./studio/scene.js?v=85'),
+      lite || software ? null : import('./studio/pendant.js?v=85')
     ]);
     studioModules.catch(() => {});
     // Start model and texture downloads alongside the module graph so HTTP/2
@@ -207,7 +207,7 @@ async function startStudio(options) {
       roomEnvMod,
       software ? null : Promise.all([loadModel(hardwareBytes), loadModel(pendantBytes)]),
       globePre || getPreview('assets/globe.webp'),
-      software ? import('./desk-canvas.js?v=84') : null,
+      software ? import('./desk-canvas.js?v=85') : null,
       inWorker
         ? font
             .load()

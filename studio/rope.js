@@ -1,6 +1,6 @@
 // Lanyard strap weave texture, Verlet physics, twist spring chain, and ribbon mesh updates.
 
-import { FONT_FAMILY } from './config.js?v=84';
+import { FONT_FAMILY } from './config.js?v=85';
 
 export function createWeaveTile(surface) {
   const tile = surface();

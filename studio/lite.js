@@ -1,4 +1,4 @@
-import { BARCODE as barcode, CARD } from './config.js?v=84';
+import { BARCODE as barcode, CARD } from './config.js?v=85';
 export function enableLite({ state, options, sc, tr, curP, play, viewer, art, cache, lifecycle }) {
   const { workspace, reduce, announce } = options;
   const { changeViewer, drawSlide, openMonitor } = viewer;

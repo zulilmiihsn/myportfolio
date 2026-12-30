@@ -1,5 +1,5 @@
-import { paintCardFaces, prepareLinkedInQR } from './card.js?v=84';
-import { CARD, createBackRegions, PALETTE as PAL } from './config.js?v=84';
+import { paintCardFaces, prepareLinkedInQR } from './card.js?v=85';
+import { CARD, createBackRegions, PALETTE as PAL } from './config.js?v=85';
 export function createCardArt({ state, options, software, lite, surface, tr, lifecycle, curP }) {
   const { contacts, viewport } = options;
   const [mail, li] = contacts;

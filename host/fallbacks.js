@@ -1,5 +1,5 @@
 // Renderers used when the worker cannot draw: on-page WebGL, then canvas, then lite.
-import { loadImg, loadStudio } from './studio-loader.js?v=84';
+import { loadImg, loadStudio } from './studio-loader.js?v=85';
 
 export function createFallbacks({
   state,

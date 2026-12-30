@@ -59,6 +59,19 @@ try {
         await click(monitor.locator('.file').nth(1));
         await monitor.locator('.project h2').filter({ hasText: 'Portal Arsip' }).waitFor();
         assert.equal(await page.locator('#showcase[open]').count(), 0);
+        // Arrow keys stay in the gallery, with focus in its window or on the page.
+        await click(monitor.locator('[data-app-id="photos"]'));
+        const photos = monitor.locator('.fixed').filter({ has: monitor.locator('.photos-app') });
+        await photos.locator('.files button').first().waitFor();
+        await page.keyboard.press('ArrowRight');
+        await photos.locator('.files button:focus').waitFor();
+        await page.keyboard.press('Enter');
+        await photos.getByText('1 / 2').waitFor();
+        await page.evaluate(() => document.activeElement.blur());
+        await page.keyboard.press('ArrowRight');
+        await photos.getByText('2 / 2').waitFor();
+        assert.equal(await page.locator('#monitor-os').getAttribute('data-app'), 'photos');
+        await click(photos.locator('.toolbar button').first());
         await click(monitor.locator('[data-app-id="about"]'));
         await click(monitor.locator('.launch'));
       }

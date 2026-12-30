@@ -1,4 +1,4 @@
-import { CARD, isBarcode, KEYBOARD, MONITOR, SCREEN } from './config.js?v=84';
+import { CARD, isBarcode, KEYBOARD, MONITOR, SCREEN } from './config.js?v=85';
 export function bindInput({
   THREE,
   handlers,

@@ -1,6 +1,6 @@
 // Camera stage poses and screen-space projection for DOM controls and the embedded monitor.
 
-import { CAMERA, CARD, MONITOR, SCREEN } from './config.js?v=84';
+import { CAMERA, CARD, MONITOR, SCREEN } from './config.js?v=85';
 
 export function computeStagePose(THREE, viewport, stageIndex) {
   const w = viewport.width > 0 ? viewport.width : 1;

@@ -1,6 +1,6 @@
 // Mechanical keyboard legend atlas, merged beveled keycap geometry, and press animation.
 
-import { FONT_FAMILY, KEYBOARD, roundedRect, SPECIAL_KEYS } from './config.js?v=84';
+import { FONT_FAMILY, KEYBOARD, roundedRect, SPECIAL_KEYS } from './config.js?v=85';
 
 const KEY_ROWS = [
   'Esc 1 2 3 4 5 6 7 8 9 0 - = Del',

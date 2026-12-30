@@ -1913,6 +1913,40 @@ html[data-theme="dark"] #theme::before {
   overflow: visible;
   background: none;
 }
+/* Posts sit edge to edge, three across, the way a profile grid shows them. */
+.tx .print .wall-title {
+  margin: clamp(48px, 6vw, 88px) 0 20px;
+  font: 700 clamp(20px, 2vw, 28px) / 1.2 var(--brand-font);
+}
+.tx .print .gallery.wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(3px, 0.6cqw, 8px);
+  margin-bottom: 0;
+}
+.tx .print .gallery.stories {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 2cqw, 24px);
+}
+.tx .print .wall .lbopen img {
+  box-shadow: none;
+}
+.tx .print .stories .lbopen img {
+  border-radius: clamp(10px, 1.6cqw, 20px);
+}
+.tx .print .stories p {
+  grid-column: span 2;
+  align-self: end;
+  max-width: 34ch;
+  margin: 0;
+  font-size: clamp(16px, 1.5vw, 20px);
+  line-height: 1.5;
+}
+@media (max-width: 700px) {
+  .tx .print .gallery.stories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .tx .print .gallery .lbopen:has(img:not([src])) {
   background: color-mix(in srgb, var(--on) 12%, transparent);
 }

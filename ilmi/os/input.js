@@ -68,6 +68,8 @@ export function useMonitorInput({ embedded, mobile, app, index, count, paused, o
     if (app === 'finder') frame.dataset.project = String(index);
     else delete frame.dataset.project;
     function browse(delta) {
+      // Only About and Finder page through projects. Any other app keeps its own arrow keys.
+      if (app && app !== 'about' && app !== 'finder') return;
       const current = app === 'finder' ? index : -1;
       const next = Math.min(count - 1, Math.max(-1, current + delta));
       if (next === current) return;
